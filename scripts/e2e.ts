@@ -146,6 +146,30 @@ try {
     (await card.allInnerTexts()).join(" ").slice(0, 160)
   )
   await page.mouse.move(0, 0)
+  await card
+    .first()
+    .waitFor({ state: "detached", timeout: 5_000 })
+    .catch(() => undefined)
+
+  // Over the summary after `sx`, the card of the element it describes.
+  const hint = await page
+    .locator('[aria-label="app.tsx source"] .cm-kirana-hint')
+    .first()
+    .boundingBox()
+  if (hint) {
+    await page.mouse.move(hint.x + 8, hint.y + hint.height / 2)
+    await page.mouse.move(hint.x + 16, hint.y + hint.height / 2, { steps: 3 })
+  }
+  await card
+    .first()
+    .waitFor({ timeout: 10_000 })
+    .catch(() => undefined)
+  check(
+    "the summary shows its element's card",
+    (await card.locator('img[alt="style"]').count()) > 0,
+    (await card.allInnerTexts()).join(" ").slice(0, 160)
+  )
+  await page.mouse.move(0, 0)
 
   await page.getByRole("tab", { name: "CSS" }).click()
   const css = await page.locator('[aria-label="Compiled CSS"]').innerText()

@@ -31,12 +31,16 @@ export type Engine = {
     line: number,
     character: number
   ) => Promise<KiranaCompletion[]>
-  /** Kirana's hover at a place in a module of the last compile, as markdown. */
+  /**
+   * Kirana's hover at a place in a module of the last compile, as markdown;
+   * with a summary's `hint`, the card of the element it describes.
+   */
   hover: (
     file: string,
     line: number,
     character: number,
-    theme: Theme
+    theme: Theme,
+    hint?: unknown
   ) => Promise<string | null>
   dispose: () => void
 }
@@ -86,9 +90,16 @@ export function startEngine(version: string): Engine {
           character,
         })
       ),
-    hover: (file, line, character, theme) =>
+    hover: (file, line, character, theme, hint) =>
       ready.then(() =>
-        send<string | null>({ type: "hover", file, line, character, theme })
+        send<string | null>({
+          type: "hover",
+          file,
+          line,
+          character,
+          theme,
+          hint,
+        })
       ),
     dispose: () => worker.terminate(),
   }

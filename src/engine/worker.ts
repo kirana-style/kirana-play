@@ -124,6 +124,7 @@ type LspHint = {
   position: LspPlace
   label: string
   data?: { parts?: { text: string; group: string }[] }
+  tooltip?: string | { value: string }
 }
 type LspLens = { range: { start: LspPlace }; command?: { title: string } }
 type LspRange = { start: LspPlace; end: LspPlace }
@@ -236,6 +237,7 @@ function summariesOf(
           ...hint.position,
           label: hint.label,
           parts: hint.data?.parts ?? [{ text: hint.label, group: "" }],
+          data: hint.data,
         })),
         lenses: (lenses ?? []).flatMap((lens): Lens[] =>
           lens.command
@@ -295,13 +297,32 @@ function completionsAt(
   )
 }
 
-/** Kirana's hover as markdown, or null where it has nothing to say. */
-function hoverAt(file: string, line: number, character: number, scheme: Theme) {
+/**
+ * Kirana's hover as markdown, or null where it has nothing to say. Over a
+ * summary (`hint`, its server's data), the card of the element it describes:
+ * the hint's tooltip, which `inlayHint/resolve` fills in.
+ */
+function hoverAt(
+  file: string,
+  line: number,
+  character: number,
+  scheme: Theme,
+  hint?: unknown
+) {
   const language = (project as Partial<Project> | undefined)?.language
   if (!language) return null
   if (scheme !== theme) {
     language.notify("kirana/theme", { theme: scheme })
     theme = scheme
+  }
+  if (hint !== undefined) {
+    const resolved = language.request("inlayHint/resolve", {
+      position: { line, character },
+      label: "",
+      data: hint,
+    }) as LspHint | null
+    const tooltip = resolved?.tooltip
+    return (typeof tooltip === "string" ? tooltip : tooltip?.value) || null
   }
   const hover = language.request("textDocument/hover", {
     textDocument: { uri: language.uri(file) },
@@ -348,7 +369,8 @@ async function handle(request: EngineRequest): Promise<unknown> {
         request.file,
         request.line,
         request.character,
-        request.theme
+        request.theme,
+        request.hint
       )
     case "compile":
       if (!engine) throw new Error("the engine is not loaded")

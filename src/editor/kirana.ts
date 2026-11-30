@@ -35,7 +35,8 @@ export type KiranaHover = (
   file: string,
   line: number,
   character: number,
-  theme: Theme
+  theme: Theme,
+  hint?: unknown
 ) => Promise<string | null>
 
 /** The scheme the page shows: the one picked, or the system's. */
@@ -59,7 +60,11 @@ export function offsetOf(doc: Text, place: Place): number {
 }
 
 class HintWidget extends WidgetType {
-  constructor(readonly parts: Summary["hints"][number]["parts"]) {
+  constructor(
+    readonly parts: Summary["hints"][number]["parts"],
+    /** The server's note on the hint: hovered, it asks for the element's card. */
+    readonly data: unknown
+  ) {
     super()
   }
   override eq(other: HintWidget) {
@@ -137,7 +142,7 @@ export const setSummary = StateEffect.define<Summary | null>()
 function decorations(doc: Text, summary: Summary, open: () => void) {
   const ranges = summary.hints.map((hint) =>
     Decoration.widget({
-      widget: new HintWidget(hint.parts),
+      widget: new HintWidget(hint.parts, hint.data),
       side: 1,
     }).range(offsetOf(doc, hint))
   )
@@ -357,15 +362,28 @@ export function kiranaSupport(options: {
   return [
     field,
     hoverTooltip(
-      async (view, pos) => {
+      async (view, pos, side) => {
         const hover = options.hover()
         if (!hover) return null
+        // Over a summary, CodeMirror asks at the widget's place, after the
+        // `}`: ask for the card of the element the summary describes, as an
+        // editor does over an inlay hint.
+        let hint: HintWidget | undefined
+        view.state.field(field).between(pos, pos, (from, _to, value) => {
+          const widget = value.spec.widget as unknown
+          if (side > 0 && from === pos && widget instanceof HintWidget) {
+            hint = widget
+            return false
+          }
+          return undefined
+        })
         const line = view.state.doc.lineAt(pos)
         const text = await hover(
           options.file(),
           line.number - 1,
           pos - line.from,
-          pageTheme()
+          pageTheme(),
+          hint?.data
         ).catch(() => null)
         if (!text) return null
         return {

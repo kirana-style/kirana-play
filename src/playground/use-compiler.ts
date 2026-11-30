@@ -149,8 +149,14 @@ export function useCompiler(
 
   /** Kirana's hover in a module of the last compile, from the current engine. */
   const hover = useCallback(
-    (file: string, line: number, character: number, theme: Theme) =>
-      engine.current?.hover(file, line, character, theme) ??
+    (
+      file: string,
+      line: number,
+      character: number,
+      theme: Theme,
+      hint?: unknown
+    ) =>
+      engine.current?.hover(file, line, character, theme, hint) ??
       Promise.resolve(null),
     []
   )

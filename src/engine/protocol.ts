@@ -21,6 +21,8 @@ export type Place = { line: number; character: number }
 export type Hint = Place & {
   label: string
   parts: { text: string; group: string }[]
+  /** The server's own note on the hint, sent back to ask for its card. */
+  data?: unknown
 }
 
 /** The code lens on a `css()` or `recipe()`: its counts, and how many elements use it. */
@@ -92,9 +94,16 @@ export type EngineRequest =
   | { id: number; type: "compile"; config: unknown; files: Files }
   /**
    * Kirana's hover at a place in a module, as markdown, its drawings in the
-   * page's colour scheme.
+   * page's colour scheme. With `hint`, the card of the element a summary
+   * describes, as an editor shows it over the summary.
    */
-  | ({ id: number; type: "hover"; file: string; theme: Theme } & Place)
+  | ({
+      id: number
+      type: "hover"
+      file: string
+      theme: Theme
+      hint?: unknown
+    } & Place)
   /** Kirana's completions at a place in a module, with its text as typed. */
   | ({ id: number; type: "complete"; file: string; code: string } & Place)
 
