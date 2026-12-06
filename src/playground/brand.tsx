@@ -7,8 +7,8 @@
  */
 import { css } from "@kirana-style/core"
 import type { Sx } from "@kirana-style/core"
-
-import { color, font } from "@/theme/tokens.ts"
+import { theme } from "@/lib/kirana/tokens"
+import { face } from "@/theme/tokens.ts"
 
 const styles = {
   mark: css({ display: "block", flexShrink: 0, height: "21px", width: "auto" }),
@@ -18,21 +18,21 @@ const styles = {
     gap: "0.3em",
     fontSize: "1.375rem",
     lineHeight: 1,
-    color: color.foreground,
+    color: theme.foreground,
     whiteSpace: "nowrap",
   }),
   name: css({
-    fontFamily: font.wordmark,
+    fontFamily: face.wordmark,
     fontStyle: "italic",
     fontWeight: 600,
     letterSpacing: "-0.01em",
   }),
   product: css({
-    fontFamily: font.wordmark,
+    fontFamily: face.wordmark,
     fontSize: "0.85em",
     fontStyle: "italic",
     fontWeight: 300,
-    color: color.mutedForeground,
+    color: theme.mutedForeground,
   }),
 }
 

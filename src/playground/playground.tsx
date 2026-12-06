@@ -9,8 +9,7 @@ import { startTypeScript } from "@/language/client.ts"
 import { connectFrame, frameDocument } from "@/preview/frame.ts"
 import type { Frame } from "@/preview/frame.ts"
 import type { Scheme } from "@/preview/protocol.ts"
-import { color } from "@/theme/tokens.ts"
-import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group.tsx"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 
 import type { Example } from "./examples.ts"
 import { FileTabs } from "./file-tabs.tsx"
@@ -31,6 +30,9 @@ import {
 import type { Project } from "./project.ts"
 import { encodeShared } from "./share.ts"
 import { useCompiler } from "./use-compiler.ts"
+import { breakpoint } from "@/lib/kirana/scales"
+import { theme } from "@/lib/kirana/tokens"
+import { play } from "@/theme/tokens.ts"
 
 const SCHEME = "kirana-play:scheme"
 const LAYOUT = "kirana-play:layout"
@@ -39,17 +41,20 @@ const styles = {
   app: css({
     display: "grid",
     gridTemplateRows: "auto minmax(0, 1fr) auto",
+    // The screen's width, never the code's: a column sized by its content took the longest line's,
+    // and the page scrolled sideways on a phone.
+    gridTemplateColumns: "minmax(0, 1fr)",
     height: "100dvh",
     overflow: "hidden",
   }),
   /** Below 64rem one pane at a time, chosen by the switch above them. */
   switcher: css({
-    display: { base: "flex", "@media (min-width: 64rem)": "none" },
+    display: { base: "flex", [breakpoint.lg]: "none" },
     gap: "0.25rem",
     padding: "0.375rem",
     borderBottomWidth: "1px",
     borderBottomStyle: "solid",
-    borderBottomColor: color.border,
+    borderBottomColor: theme.border,
   }),
   switches: css({ flexGrow: 1 }),
   switch: css({ flexGrow: 1 }),
@@ -70,19 +75,21 @@ const styles = {
     minHeight: 0,
     minWidth: 0,
   }),
+  // One or the other, never both: merged after `hidden`, this one's flex from 64rem would survive
+  // it (merging replaces entries, not properties), and a layout's hidden pane showed a 44px strip.
   hiddenSmall: css({
-    display: { base: "none", "@media (min-width: 64rem)": "flex" },
+    display: { base: "none", [breakpoint.lg]: "flex" },
   }),
   hidden: css({ display: "none" }),
   editor: css({
     flexGrow: 1,
     flexBasis: 0,
     minHeight: 0,
-    backgroundColor: color.card,
+    backgroundColor: theme.card,
   }),
   divider: css({
-    display: { base: "none", "@media (min-width: 64rem)": "block" },
-    backgroundColor: { base: color.border, ":hover": color.accent },
+    display: { base: "none", [breakpoint.lg]: "block" },
+    backgroundColor: { base: theme.border, ":hover": play.accent },
     touchAction: "none",
   }),
   dividerSplit: css({
@@ -161,7 +168,7 @@ export function Playground() {
   }, [])
 
   useEffect(() => {
-    document.documentElement.dataset.scheme = scheme
+    document.documentElement.dataset.mode = scheme
     frame?.scheme(scheme)
   }, [scheme, frame])
 
@@ -306,13 +313,13 @@ export function Playground() {
               ? css({
                   gridTemplateRows: {
                     base: "minmax(0, 1fr)",
-                    "@media (min-width: 64rem)": template,
+                    [breakpoint.lg]: template,
                   },
                 })
               : css({
                   gridTemplateColumns: {
                     base: "minmax(0, 1fr)",
-                    "@media (min-width: 64rem)": template,
+                    [breakpoint.lg]: template,
                   },
                 }),
           ]}
@@ -321,8 +328,7 @@ export function Playground() {
             aria-label="Code"
             sx={[
               styles.pane,
-              !showCode && styles.hidden,
-              pane !== "code" && styles.hiddenSmall,
+              !showCode ? styles.hidden : pane !== "code" && styles.hiddenSmall,
             ]}
           >
             <FileTabs
@@ -411,8 +417,9 @@ export function Playground() {
           <div
             sx={[
               styles.pane,
-              !showOutput && styles.hidden,
-              pane !== "output" && styles.hiddenSmall,
+              !showOutput
+                ? styles.hidden
+                : pane !== "output" && styles.hiddenSmall,
             ]}
           >
             <OutputPane

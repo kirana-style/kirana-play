@@ -8,14 +8,15 @@ import {
 } from "@hugeicons/core-free-icons"
 
 import { CONFIG_FILE } from "@/engine/protocol.ts"
-import { color, font } from "@/theme/tokens.ts"
 
-import { Button } from "@/ui/components/button.tsx"
-import { Icon } from "@/ui/primitives/icon.tsx"
+import { Button } from "@/components/ui/button"
+import { Icon } from "@/components/icon.tsx"
 
 import { invalidName } from "./project.ts"
 import type { ProjectFile } from "./project.ts"
 import { ui } from "./ui.ts"
+import { theme } from "@/lib/kirana/tokens"
+import { face, play } from "@/theme/tokens.ts"
 
 type Props = {
   files: ProjectFile[]
@@ -35,16 +36,16 @@ const styles = {
     borderRadius: "999px",
     flexShrink: 0,
   }),
-  error: css({ backgroundColor: color.danger }),
-  warning: css({ backgroundColor: color.warning }),
+  error: css({ backgroundColor: play.danger }),
+  warning: css({ backgroundColor: play.warning }),
   close: css({
     display: "grid",
     placeItems: "center",
     width: "1.25rem",
     height: "1.25rem",
     borderRadius: "0.25rem",
-    color: color.mutedForeground,
-    backgroundColor: { base: "transparent", ":hover": color.muted },
+    color: theme.mutedForeground,
+    backgroundColor: { base: "transparent", ":hover": theme.muted },
     opacity: { base: 0.6, ":hover": 1 },
   }),
   input: css({
@@ -56,10 +57,10 @@ const styles = {
     borderRadius: "0.375rem",
     borderWidth: "1px",
     borderStyle: "solid",
-    borderColor: { base: color.accent, '[aria-invalid="true"]': color.danger },
-    backgroundColor: color.card,
-    color: color.foreground,
-    fontFamily: font.mono,
+    borderColor: { base: play.accent, '[aria-invalid="true"]': play.danger },
+    backgroundColor: theme.card,
+    color: theme.foreground,
+    fontFamily: face.mono,
     fontSize: "0.75rem",
     outlineStyle: "none",
   }),
