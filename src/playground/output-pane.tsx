@@ -6,28 +6,24 @@ import { gzipSync, strToU8 } from "fflate"
 import { Copy01Icon } from "@hugeicons/core-free-icons"
 
 import { Editor } from "@/editor/editor.tsx"
-import { color, font } from "@/theme/tokens.ts"
-import { Button } from "@/ui/components/button.tsx"
+import { Button } from "@/components/ui/button"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/ui/components/select.tsx"
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/ui/components/tabs.tsx"
-import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group.tsx"
-import { Toggle } from "@/ui/components/toggle.tsx"
-import { Icon } from "@/ui/primitives/icon.tsx"
+} from "@/components/ui/select"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { Toggle } from "@/components/ui/toggle"
+import { Icon } from "@/components/icon.tsx"
 
 import { formatBytes, layersOf } from "./stylesheet.ts"
 import { ui } from "./ui.ts"
 import type { Compiled } from "./use-compiler.ts"
+import { theme } from "@/lib/kirana/tokens"
+import { face, play } from "@/theme/tokens.ts"
 
 export type OutputTab = "preview" | "css" | "compiled"
 
@@ -63,7 +59,7 @@ const styles = {
     width: "100%",
     height: "100%",
     borderWidth: 0,
-    backgroundColor: color.background,
+    backgroundColor: theme.background,
   }),
   overlay: css({
     position: "absolute",
@@ -73,10 +69,10 @@ const styles = {
     borderRadius: "0.625rem",
     borderWidth: "1px",
     borderStyle: "solid",
-    borderColor: color.danger,
-    backgroundColor: color.card,
-    color: color.foreground,
-    fontFamily: font.mono,
+    borderColor: play.danger,
+    backgroundColor: theme.card,
+    color: theme.foreground,
+    fontFamily: face.mono,
     fontSize: "0.75rem",
     lineHeight: 1.5,
     whiteSpace: "pre-wrap",
@@ -85,7 +81,7 @@ const styles = {
   overlayLabel: css({
     display: "block",
     marginBlockEnd: "0.25rem",
-    color: color.danger,
+    color: play.danger,
   }),
   code: css({
     position: "absolute",
@@ -102,21 +98,21 @@ const styles = {
     minHeight: "2.75rem",
     borderBottomWidth: "1px",
     borderBottomStyle: "solid",
-    borderBottomColor: color.border,
+    borderBottomColor: theme.border,
     overflowX: "auto",
     scrollbarWidth: "none",
   }),
-  chip: css({ fontFamily: font.mono }),
+  chip: css({ fontFamily: face.mono }),
   size: css({
     marginInlineStart: "auto",
     paddingInline: "0.5rem",
-    fontFamily: font.mono,
+    fontFamily: face.mono,
     fontSize: "0.75rem",
-    color: color.mutedForeground,
+    color: theme.mutedForeground,
     whiteSpace: "nowrap",
   }),
   editor: css({ flexGrow: 1, minHeight: 0 }),
-  module: css({ fontFamily: font.mono }),
+  module: css({ fontFamily: face.mono }),
 }
 
 /**

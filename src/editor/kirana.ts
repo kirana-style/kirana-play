@@ -41,7 +41,7 @@ export type KiranaHover = (
 
 /** The scheme the page shows: the one picked, or the system's. */
 function pageTheme(): Theme {
-  const picked = document.documentElement.dataset.scheme
+  const picked = document.documentElement.dataset.mode
   if (picked === "light" || picked === "dark") return picked
   return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
 }

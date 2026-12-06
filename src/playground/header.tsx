@@ -13,18 +13,19 @@ import {
 } from "@hugeicons/core-free-icons"
 
 import type { Scheme } from "@/preview/protocol.ts"
-import { color } from "@/theme/tokens.ts"
-import { Button } from "@/ui/components/button.tsx"
-import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group.tsx"
+import { Button } from "@/components/ui/button"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/ui/components/tooltip.tsx"
-import { Icon } from "@/ui/primitives/icon.tsx"
+} from "@/components/ui/tooltip"
+import { Icon } from "@/components/icon.tsx"
 
 import { KiranaMark, Wordmark } from "./brand.tsx"
+import { breakpoint } from "@/lib/kirana/scales"
+import { theme } from "@/lib/kirana/tokens"
 
 export type Layout = "split" | "stacked" | "editor" | "preview"
 
@@ -58,29 +59,29 @@ const styles = {
     alignItems: "center",
     gap: "0.75rem",
     minHeight: "3.5rem",
-    paddingInline: { base: "0.75rem", "@media (min-width: 48rem)": "1rem" },
+    paddingInline: { base: "0.75rem", [breakpoint.md]: "1rem" },
     borderBottomWidth: "1px",
     borderBottomStyle: "solid",
-    borderBottomColor: color.border,
+    borderBottomColor: theme.border,
   }),
   brand: css({
     display: "flex",
     alignItems: "center",
     gap: "0.5rem",
-    color: color.foreground,
+    color: theme.foreground,
     textDecorationLine: "none",
   }),
   /** What a narrow screen leaves out of the header: the icons say enough. */
   wide: css({
-    display: { base: "none", "@media (min-width: 40rem)": "inline" },
+    display: { base: "none", [breakpoint.sm]: "inline" },
   }),
   spacer: css({ flexGrow: 1 }),
   /** The layouts only where both panes fit; the scheme at every width. */
   layouts: css({
-    display: { base: "none", "@media (min-width: 64rem)": "flex" },
+    display: { base: "none", [breakpoint.lg]: "flex" },
   }),
   docs: css({
-    display: { base: "none", "@media (min-width: 40rem)": "inline-flex" },
+    display: { base: "none", [breakpoint.sm]: "inline-flex" },
   }),
 }
 

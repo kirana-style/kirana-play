@@ -3,10 +3,11 @@ import { css } from "@kirana-style/core"
 import { ArrowUp01Icon } from "@hugeicons/core-free-icons"
 
 import type { Diagnostic } from "@/engine/protocol.ts"
-import { color, font } from "@/theme/tokens.ts"
 
-import { Icon } from "@/ui/primitives/icon.tsx"
+import { Icon } from "@/components/icon.tsx"
 import { ui } from "./ui.ts"
+import { font, theme } from "@/lib/kirana/tokens"
+import { face, play } from "@/theme/tokens.ts"
 
 type Props = {
   diagnostics: readonly Diagnostic[]
@@ -17,7 +18,7 @@ const styles = {
   root: css({
     borderTopWidth: "1px",
     borderTopStyle: "solid",
-    borderTopColor: color.border,
+    borderTopColor: theme.border,
     maxHeight: "40%",
     flexShrink: 0,
     display: "flex",
@@ -32,9 +33,9 @@ const styles = {
     paddingInline: "1rem",
   }),
   count: css({
-    fontFamily: font.mono,
+    fontFamily: face.mono,
     fontWeight: 500,
-    color: color.mutedForeground,
+    color: theme.mutedForeground,
   }),
   chevron: css({
     marginInlineStart: "auto",
@@ -57,39 +58,39 @@ const styles = {
     paddingBlock: "0.375rem",
     paddingInline: "1rem",
     borderWidth: 0,
-    backgroundColor: { base: "transparent", ":hover": color.muted },
-    color: color.foreground,
+    backgroundColor: { base: "transparent", ":hover": theme.muted },
+    color: theme.foreground,
     textAlign: "start",
     fontFamily: font.sans,
     fontSize: "0.8125rem",
     lineHeight: 1.45,
     cursor: "pointer",
-    outlineColor: color.accent,
+    outlineColor: play.accent,
     outlineOffset: "-2px",
     outlineStyle: { base: "none", ":focus-visible": "solid" },
     outlineWidth: "2px",
   }),
   severity: css({
-    fontFamily: font.mono,
+    fontFamily: face.mono,
     fontSize: "0.6875rem",
     letterSpacing: "0.04em",
     textTransform: "uppercase",
     paddingBlockStart: "0.125rem",
   }),
-  error: css({ color: color.danger }),
-  warning: css({ color: color.warning }),
-  info: css({ color: color.info }),
+  error: css({ color: play.danger }),
+  warning: css({ color: play.warning }),
+  info: css({ color: play.info }),
   where: css({
-    fontFamily: font.mono,
+    fontFamily: face.mono,
     fontSize: "0.75rem",
-    color: color.mutedForeground,
+    color: theme.mutedForeground,
   }),
-  help: css({ display: "block", color: color.mutedForeground }),
+  help: css({ display: "block", color: theme.mutedForeground }),
   clean: css({
     paddingInline: "1rem",
     paddingBlockEnd: "0.75rem",
     fontSize: "0.8125rem",
-    color: color.mutedForeground,
+    color: theme.mutedForeground,
   }),
 }
 

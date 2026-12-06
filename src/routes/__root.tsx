@@ -4,26 +4,11 @@ import { css } from "@kirana-style/core"
 
 import kiranaCss from "@kirana-style/core/stylesheet.css?url"
 import fontsCss from "@/theme/fonts.css?url"
-import resetCss from "@/ui/reset.css?url"
-import { color, font } from "@/theme/tokens.ts"
+import resetCss from "@/components/ui/reset.css?url"
+import { htmlStyles } from "@/lib/kirana/document"
 
 const styles = {
-  // The scheme follows the system unless the footer's toggle picked one,
-  // which it writes to `<html data-scheme>`.
-  html: css({
-    colorScheme: {
-      base: "light dark",
-      '[data-scheme="light"]': "light",
-      '[data-scheme="dark"]': "dark",
-    },
-  }),
-  body: css({
-    margin: 0,
-    backgroundColor: color.background,
-    color: color.foreground,
-    fontFamily: font.sans,
-    WebkitFontSmoothing: "antialiased",
-  }),
+  body: css({ margin: 0, WebkitFontSmoothing: "antialiased" }),
 }
 
 export const Route = createRootRoute({
@@ -53,7 +38,18 @@ export const Route = createRootRoute({
 
 function Document({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" sx={styles.html} suppressHydrationWarning>
+    // The scheme follows the system unless the header's switch picked one, which it writes to
+    // `data-mode` (`htmlStyles` reads it). The other attributes are the installed design's.
+    <html
+      lang="en"
+      sx={htmlStyles}
+      data-pointer
+      data-style="nova"
+      data-radius="default"
+      data-menu-color="default-translucent"
+      data-menu-accent="subtle"
+      suppressHydrationWarning
+    >
       <head>
         <HeadContent />
       </head>

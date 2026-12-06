@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import {
   autocompletion,
   closeBrackets,
@@ -167,13 +167,17 @@ export function Editor({
   const states = useRef(new Map<string, EditorState>())
   const current = useRef(file)
   const change = useRef(onChange)
-  change.current = onChange
   const hover = useRef(kirana)
-  hover.current = kirana
   const showCss = useRef(onShowCss)
-  showCss.current = onShowCss
   const completeRef = useRef(complete)
-  completeRef.current = complete
+  // CodeMirror's listeners are made once and read the latest callbacks through these refs, set after
+  // each render (never during one) and before any effect reads them.
+  useLayoutEffect(() => {
+    change.current = onChange
+    hover.current = kirana
+    showCss.current = onShowCss
+    completeRef.current = complete
+  })
   // TypeScript's errors, for the text they were found in.
   const [problems, setProblems] = useState<{
     file: string
