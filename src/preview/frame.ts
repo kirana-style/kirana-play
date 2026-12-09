@@ -32,7 +32,7 @@ export function frameDocument(): string {
     :root { color-scheme: light dark; }
     /* The ground is the output's pane, the page's white, so a project stands on it. */
     html, body { margin: 0; min-height: 100%; }
-    body { font-family: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 100vh; padding: 1.5rem; box-sizing: border-box; background: light-dark(oklch(0.995 0.001 270), oklch(0.19 0.006 270)); color: light-dark(oklch(0.19 0.006 270), oklch(0.96 0.002 270)); }
+    body { font-family: "Geist Variable", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 100vh; padding: 1.5rem; box-sizing: border-box; background: light-dark(oklch(0.995 0.001 270), oklch(0.19 0.006 270)); color: light-dark(oklch(0.19 0.006 270), oklch(0.96 0.002 270)); }
     /* The rendered elements are the centred grid's items, so a width in
        percent resolves against the frame. */
     #root { display: contents; }
