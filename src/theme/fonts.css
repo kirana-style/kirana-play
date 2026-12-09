@@ -1,6 +1,11 @@
 /* The brand's faces, served from this origin (the page is cross-origin isolated). */
-@import "@fontsource-variable/plus-jakarta-sans/index.css";
+/* The interface's one sans. */
+@import "@fontsource-variable/geist/index.css";
+/* The name beside the mark, "kirana play", and nothing else. */
+@import "@fontsource-variable/oxanium/index.css";
+/* Code: the editor, the file tabs, the footer. */
 @import "@fontsource-variable/jetbrains-mono/index.css";
-@import "@fontsource-variable/crimson-pro/wght-italic.css";
+/* The faces the examples set their pages in, inside the preview frame (src/playground/examples.ts). */
+@import "@fontsource-variable/plus-jakarta-sans/index.css";
 @import "@fontsource-variable/eb-garamond/index.css";
 @import "@fontsource-variable/eb-garamond/wght-italic.css";

@@ -1,18 +1,27 @@
 /**
  * CodeMirror's look. CodeMirror styles its own parts (`.cm-*`) through its
  * theme extension, so this is the one place the playground's colours are not
- * written with `css()`: they are the brand's `light-dark()` pairs as literals,
- * and code is highlighted in GitHub's light and dark palettes, as everywhere
- * Kirana shows code.
+ * written with `css()`: they are the brand's `light-dark()` pairs as literals
+ * (or the playground's tokens, read as their variables), and code is
+ * highlighted in GitHub's light and dark palettes, as everywhere Kirana shows
+ * code.
  */
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language"
 import { EditorView } from "@codemirror/view"
 import { tags } from "@lezer/highlight"
 
-const muted = "light-dark(oklch(0.5 0.014 70), oklch(0.72 0.012 80))"
-const accent = "light-dark(oklch(0.5 0.09 185), oklch(0.82 0.1 185))"
-/** The panes' ground (`color.card`), so a line scrolled sideways passes under the gutter. */
-const card = "light-dark(oklch(0.997 0.002 85), oklch(0.2 0.009 70))"
+import { play } from "@/theme/tokens.ts"
+
+const muted = "light-dark(oklch(0.47 0.006 270), oklch(0.72 0.006 270))"
+const ink = "light-dark(oklch(0.19 0.006 270), oklch(0.96 0.002 270))"
+const line = "light-dark(oklch(0.19 0.006 270 / 0.09), oklch(1 0 0 / 0.1))"
+const paper = "light-dark(oklch(0.995 0.001 270), oklch(0.155 0.004 270))"
+const mist = "light-dark(oklch(0.965 0.002 270), oklch(0.2 0.005 270))"
+const sans = '"Geist Variable", ui-sans-serif, system-ui, sans-serif'
+/** The brand's blue, for the caret, a selection and a matching bracket. */
+const accent = play.accent
+/** What the editor lies on, so a line scrolled sideways passes under the gutter. */
+const ground = play.ground
 
 export const editorTheme = EditorView.theme({
   "&": {
@@ -35,7 +44,7 @@ export const editorTheme = EditorView.theme({
     borderLeftWidth: "2px",
   },
   ".cm-gutters": {
-    backgroundColor: card,
+    backgroundColor: ground,
     color: muted,
     border: "none",
     paddingInlineStart: "0.25rem",
@@ -44,29 +53,29 @@ export const editorTheme = EditorView.theme({
     minWidth: "2.5ch",
     paddingInline: "0.5rem 0.75rem",
   },
+  // A shade of ink over whatever the editor lies on: the tile or the pane.
   ".cm-activeLine": {
     backgroundColor:
-      "light-dark(oklch(0.962 0.007 85 / 70%), oklch(0.25 0.01 70 / 50%))",
+      "light-dark(oklch(0.19 0.006 270 / 0.045), oklch(1 0 0 / 0.05))",
   },
   ".cm-activeLineGutter": {
     backgroundColor: "transparent",
-    color: "light-dark(oklch(0.2 0.012 70), oklch(0.965 0.006 85))",
+    color: ink,
   },
   "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, ::selection":
     {
       backgroundColor:
-        "light-dark(oklch(0.5 0.09 185 / 18%), oklch(0.82 0.1 185 / 22%))",
+        "light-dark(oklch(0.52 0.21 268 / 18%), oklch(0.76 0.13 266 / 24%))",
     },
   ".cm-matchingBracket": {
     backgroundColor:
-      "light-dark(oklch(0.5 0.09 185 / 14%), oklch(0.82 0.1 185 / 18%))",
+      "light-dark(oklch(0.52 0.21 268 / 12%), oklch(0.76 0.13 266 / 18%))",
     outline: "none",
   },
   ".cm-tooltip": {
-    border:
-      "1px solid light-dark(oklch(0.912 0.01 80), oklch(0.97 0.01 85 / 10%))",
-    backgroundColor: "light-dark(oklch(0.997 0.002 85), oklch(0.2 0.009 70))",
-    borderRadius: "0.5rem",
+    border: `1px solid ${line}`,
+    backgroundColor: paper,
+    borderRadius: "0.625rem",
     overflow: "hidden",
     boxShadow: "0 8px 24px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%))",
   },
@@ -78,8 +87,7 @@ export const editorTheme = EditorView.theme({
     overflowY: "auto",
   },
   ".cm-diagnostic": {
-    fontFamily:
-      '"Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif',
+    fontFamily: sans,
     fontSize: "12.5px",
     padding: "0.5rem 0.75rem",
     borderLeftWidth: "3px",
@@ -128,7 +136,7 @@ export const editorTheme = EditorView.theme({
   },
   ".cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]": {
     backgroundColor:
-      "light-dark(oklch(0.5 0.09 185 / 14%), oklch(0.82 0.1 185 / 18%))",
+      "light-dark(oklch(0.52 0.21 268 / 12%), oklch(0.76 0.13 266 / 18%))",
     color: "inherit",
   },
   ".cm-completion-deprecated .cm-completionLabel": {
@@ -188,8 +196,7 @@ export const editorTheme = EditorView.theme({
     border: "none",
     background: "none",
     color: muted,
-    fontFamily:
-      '"Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif',
+    fontFamily: sans,
     fontSize: "11.5px",
     cursor: "pointer",
   },
@@ -214,8 +221,7 @@ export const editorTheme = EditorView.theme({
     gap: "0.5rem",
     maxWidth: "min(40rem, calc(100vw - 2rem))",
     padding: "0.75rem 0.875rem",
-    fontFamily:
-      '"Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif',
+    fontFamily: sans,
     fontSize: "13px",
     lineHeight: "1.5",
   },
@@ -239,7 +245,7 @@ export const editorTheme = EditorView.theme({
   ".cm-kirana-hover code": {
     padding: "0.0625rem 0.3125rem",
     borderRadius: "0.25rem",
-    backgroundColor: "light-dark(oklch(0.962 0.007 85), oklch(0.25 0.01 70))",
+    backgroundColor: mist,
   },
   ".cm-kirana-hover pre": {
     justifySelf: "stretch",
@@ -249,7 +255,7 @@ export const editorTheme = EditorView.theme({
     whiteSpace: "pre",
     overflowX: "auto",
     lineHeight: 1.45,
-    backgroundColor: "light-dark(oklch(0.962 0.007 85), oklch(0.25 0.01 70))",
+    backgroundColor: mist,
   },
   ".cm-kirana-hover table": { borderCollapse: "collapse" },
   ".cm-kirana-hover th": {
@@ -285,8 +291,7 @@ export const editorTheme = EditorView.theme({
   ".cm-ts-doc": {
     margin: "0.5rem 0 0",
     maxWidth: "32rem",
-    fontFamily:
-      '"Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif',
+    fontFamily: sans,
     fontSize: "12.5px",
     lineHeight: "1.5",
     color: muted,

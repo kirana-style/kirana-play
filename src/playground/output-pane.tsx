@@ -1,9 +1,8 @@
 import { useMemo, useState } from "react"
 import type { Ref } from "react"
 import { css } from "@kirana-style/core"
+import type { Sx } from "@kirana-style/core"
 import { gzipSync, strToU8 } from "fflate"
-
-import { Copy01Icon } from "@hugeicons/core-free-icons"
 
 import { Editor } from "@/editor/editor.tsx"
 import { Button } from "@/components/ui/button"
@@ -14,20 +13,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsContent } from "@/components/ui/tabs"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Toggle } from "@/components/ui/toggle"
-import { Icon } from "@/components/icon.tsx"
+import { CopyMark } from "@/components/copy-mark.tsx"
+import { SwitchList, SwitchTab } from "@/components/switch.tsx"
 
 import { formatBytes, layersOf } from "./stylesheet.ts"
 import { ui } from "./ui.ts"
 import type { Compiled } from "./use-compiler.ts"
 import { theme } from "@/lib/kirana/tokens"
+import { PANE, field } from "@/theme/bloom.ts"
 import { face, play } from "@/theme/tokens.ts"
 
 export type OutputTab = "preview" | "css" | "compiled"
 
 type Props = {
+  /** The colourway of the band over the output: one a tab. */
+  way: Sx
   tab: OutputTab
   onTab: (tab: OutputTab) => void
   output?: Compiled
@@ -42,18 +45,57 @@ const TABS: { id: OutputTab; label: string }[] = [
   { id: "compiled", label: "Compiled" },
 ]
 
+/** The space between two pieces on the output's tile. */
+const GAP = "0.75rem"
+
 const styles = {
   root: css({
     display: "flex",
     flexDirection: "column",
-    gap: 0,
     minHeight: 0,
     minWidth: 0,
     height: "100%",
   }),
-  list: css({ alignSelf: "center", marginInline: "0.5rem" }),
-  body: css({ position: "relative", flexGrow: 1, minHeight: 0 }),
-  fill: css({ position: "absolute", inset: 0 }),
+  // The band: the one place the output has colour. It holds the switch and nothing else.
+  head: css({
+    display: "flex",
+    alignItems: "center",
+    flexShrink: 0,
+    padding: GAP,
+  }),
+  // The switch stands on the field, so it is pane too.
+  onField: css({
+    backgroundColor: { "*": null, base: PANE.fill },
+    backdropFilter: "blur(18px) saturate(1.5)",
+  }),
+  // Under the band, one measure round everything and one between its pieces.
+  body: css({
+    position: "relative",
+    flexGrow: 1,
+    minHeight: 0,
+    margin: GAP,
+  }),
+  fill: css({
+    position: "absolute",
+    inset: 0,
+    display: "flex",
+    flexDirection: "column",
+    gap: GAP,
+    minHeight: 0,
+  }),
+  /** The page's white on the output's tile: what the compiler made stands on it. */
+  pane: css({
+    position: "relative",
+    flexGrow: 1,
+    flexBasis: 0,
+    minHeight: 0,
+    overflow: "hidden",
+    borderRadius: "0.875rem",
+    backgroundColor: PANE.fill,
+    boxShadow: `0 0 0 1px ${PANE.rim}`,
+    // An editor on it lies on the pane's white, gutter and all.
+    [play.ground]: PANE.fill,
+  }),
   frame: css({
     display: "block",
     width: "100%",
@@ -83,22 +125,17 @@ const styles = {
     marginBlockEnd: "0.25rem",
     color: play.danger,
   }),
-  code: css({
-    position: "absolute",
-    inset: 0,
-    display: "flex",
-    flexDirection: "column",
-    minHeight: 0,
-  }),
+  /** A strip of tools over a pane: the page's white too, so its words are read. */
   tools: css({
     display: "flex",
     alignItems: "center",
+    flexShrink: 0,
     gap: "0.25rem",
     paddingInline: "0.5rem",
     minHeight: "2.75rem",
-    borderBottomWidth: "1px",
-    borderBottomStyle: "solid",
-    borderBottomColor: theme.border,
+    borderRadius: "0.75rem",
+    backgroundColor: PANE.fill,
+    boxShadow: `0 0 0 1px ${PANE.rim}`,
     overflowX: "auto",
     scrollbarWidth: "none",
   }),
@@ -111,7 +148,6 @@ const styles = {
     color: theme.mutedForeground,
     whiteSpace: "nowrap",
   }),
-  editor: css({ flexGrow: 1, minHeight: 0 }),
   module: css({ fontFamily: face.mono }),
 }
 
@@ -167,7 +203,7 @@ function CssView({
     return { raw: bytes.length, gzip: gzipSync(bytes, { level: 9 }).length }
   }, [stylesheet])
   return (
-    <div sx={styles.code}>
+    <>
       <div sx={styles.tools}>
         <ToggleGroup
           aria-label="Layer"
@@ -190,7 +226,9 @@ function CssView({
         <ShippedToggle shipped={shipped} />
         <Button
           variant="ghost"
-          size="sm"
+          size="icon-sm"
+          aria-label={copied ? "Stylesheet copied" : "Copy the stylesheet"}
+          title="Copy the stylesheet"
           onClick={() => {
             void navigator.clipboard.writeText(shown).then(() => {
               setCopied(true)
@@ -198,11 +236,10 @@ function CssView({
             })
           }}
         >
-          <Icon icon={Copy01Icon} />
-          {copied ? "Copied" : "Copy"}
+          <CopyMark copied={copied} size="1rem" />
         </Button>
       </div>
-      <div sx={styles.editor}>
+      <div sx={styles.pane}>
         <Editor
           file="stylesheet.css"
           value={shown}
@@ -211,7 +248,7 @@ function CssView({
           label="Compiled CSS"
         />
       </div>
-    </div>
+    </>
   )
 }
 
@@ -228,7 +265,7 @@ function CompiledView({
   const [chosen, setChosen] = useState<string>()
   const file = chosen && files.includes(chosen) ? chosen : files[0]
   return (
-    <div sx={styles.code}>
+    <>
       <div sx={styles.tools}>
         <Select
           value={file ?? null}
@@ -252,7 +289,7 @@ function CompiledView({
         </span>
         {shipped.production && <ShippedToggle shipped={shipped} />}
       </div>
-      <div sx={styles.editor}>
+      <div sx={styles.pane}>
         {file && (
           <Editor
             file={`compiled:${file}`}
@@ -263,11 +300,12 @@ function CompiledView({
           />
         )}
       </div>
-    </div>
+    </>
   )
 }
 
 export function OutputPane({
+  way,
   tab,
   onTab,
   output,
@@ -286,35 +324,37 @@ export function OutputPane({
       render={<section />}
       sx={styles.root}
     >
-      <div sx={ui.bar}>
-        <TabsList variant="line" sx={styles.list}>
+      <div sx={[field.base, way, styles.head]}>
+        <SwitchList sx={styles.onField}>
           {TABS.map(({ id, label }) => (
-            <TabsTrigger key={id} value={id}>
+            <SwitchTab key={id} value={id}>
               {label}
-            </TabsTrigger>
+            </SwitchTab>
           ))}
-        </TabsList>
+        </SwitchList>
       </div>
       <div sx={styles.body}>
         {/* The frame stays mounted on every tab: it also evaluates the configuration.
             Without allow-same-origin it is an opaque origin; allow-forms lets a
             project's form fire its submit event, which a sandbox otherwise drops. */}
         <TabsContent value="preview" keepMounted sx={styles.fill}>
-          <iframe
-            ref={frameRef}
-            title="Preview"
-            sandbox="allow-scripts allow-forms"
-            srcDoc={frameDocument}
-            sx={styles.frame}
-          />
-          {runtimeError && (
-            <div role="alert" sx={styles.overlay}>
-              <span sx={ui.label}>
-                <span sx={styles.overlayLabel}>The preview failed</span>
-              </span>
-              {runtimeError}
-            </div>
-          )}
+          <div sx={styles.pane}>
+            <iframe
+              ref={frameRef}
+              title="Preview"
+              sandbox="allow-scripts allow-forms"
+              srcDoc={frameDocument}
+              sx={styles.frame}
+            />
+            {runtimeError && (
+              <div role="alert" sx={styles.overlay}>
+                <span sx={ui.label}>
+                  <span sx={styles.overlayLabel}>The preview failed</span>
+                </span>
+                {runtimeError}
+              </div>
+            )}
+          </div>
         </TabsContent>
         <TabsContent value="css" sx={styles.fill}>
           <CssView

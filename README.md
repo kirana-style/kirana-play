@@ -57,21 +57,22 @@ page ──► engine worker ──► /engine/<version>/compiler.js (Kirana's W
            evaluates kirana.config.ts, runs the modules, renders app.tsx
 ```
 
-| Path               | What it is                                                                                   |
-| ------------------ | -------------------------------------------------------------------------------------------- |
-| `src/routes/`      | The playground page (client only) and the `/engine/*` route                                  |
-| `src/playground/`  | The interface: files, editor pane, output pane, problems, header and footer                  |
-| `src/components/`  | Kirana UI's components on Kirana Primitives (`ui/`, from `kirana-style ui add`) and the icon |
-| `src/lib/kirana/`  | Their design system as `kirana-style ui init` installed it, in the brand's paper and ink     |
-| `src/editor/`      | CodeMirror, its theme and Kirana's diagnostics as lint marks                                 |
-| `src/language/`    | The editor's TypeScript: a language service in a worker over the project and its types       |
-| `src/engine/`      | The engine worker and its client; the proxy that serves each version's files from npm        |
-| `src/preview/`     | The preview frame's document, its script and its small CommonJS module system                |
-| `src/start.ts`     | Cross-origin isolation on every page                                                         |
-| `public/_headers`  | The same for the static files, and CORS for the frame's script                               |
-| `vite.config.ts`   | The app's Vite setup (Cloudflare, Kirana, TanStack Start, React), the tasks, format and lint |
-| `kirana.config.ts` | Kirana's configuration for the playground's own pages                                        |
-| `wrangler.jsonc`   | The Cloudflare Worker `play`                                                                 |
+| Path               | What it is                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
+| `src/routes/`      | The playground page (client only) and the `/engine/*` route                                             |
+| `src/playground/`  | The interface: files, editor pane, output pane, problems, header and footer                             |
+| `src/components/`  | Kirana UI's components on Kirana Primitives (`ui/`, from `ui add`), the icon, the switch, the copy mark |
+| `src/lib/kirana/`  | Their design system as `kirana-style ui init` installed it, in the brand's paper and ink                |
+| `src/theme/`       | The faces, the playground's own tokens, and the fields of colour over the output                        |
+| `src/editor/`      | CodeMirror, its theme and Kirana's diagnostics as lint marks                                            |
+| `src/language/`    | The editor's TypeScript: a language service in a worker over the project and its types                  |
+| `src/engine/`      | The engine worker and its client; the proxy that serves each version's files from npm                   |
+| `src/preview/`     | The preview frame's document, its script and its small CommonJS module system                           |
+| `src/start.ts`     | Cross-origin isolation on every page                                                                    |
+| `public/_headers`  | The same for the static files, and CORS for the frame's script                                          |
+| `vite.config.ts`   | The app's Vite setup (Cloudflare, Kirana, TanStack Start, React), the tasks, format and lint            |
+| `kirana.config.ts` | Kirana's configuration for the playground's own pages                                                   |
+| `wrangler.jsonc`   | The Cloudflare Worker `play`                                                                            |
 
 - **The engine** is `@kirana-style/compiler-browser` at the version picked, fetched by the Worker
   from npm and served from this origin: the page is cross-origin isolated, which the engine's

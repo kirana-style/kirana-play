@@ -40,11 +40,8 @@ const styles = {
     display: "flex",
     alignItems: "center",
     gap: "0.75rem",
-    minHeight: "2.75rem",
-    paddingInline: { base: "0.5rem", [breakpoint.md]: "0.75rem" },
-    borderTopWidth: "1px",
-    borderTopStyle: "solid",
-    borderTopColor: theme.border,
+    minHeight: "3rem",
+    paddingInline: { base: "0.75rem", [breakpoint.md]: "1.25rem" },
   }),
   exampleLabel: css({
     display: { base: "none", [breakpoint.sm]: "inline" },
@@ -71,6 +68,20 @@ const styles = {
     color: theme.mutedForeground,
   }),
   failed: css({ color: play.danger }),
+  // The compiler's lamp: green when the last compile went through, red when it failed, unlit
+  // while the engine starts or works.
+  lamp: css({
+    display: "inline-block",
+    width: "0.375rem",
+    height: "0.375rem",
+    marginInlineEnd: "0.5rem",
+    borderRadius: "50%",
+    backgroundColor: theme.mutedForeground,
+    opacity: 0.5,
+    verticalAlign: "0.1em",
+  }),
+  lampDone: css({ backgroundColor: play.done, opacity: 1 }),
+  lampFailed: css({ backgroundColor: play.danger, opacity: 1 }),
   versionLabel: css({
     display: "flex",
     alignItems: "center",
@@ -147,6 +158,14 @@ export function Footer({
         title={statusText(status)}
         sx={[styles.status, status.kind === "failed" && styles.failed]}
       >
+        <span
+          aria-hidden="true"
+          sx={[
+            styles.lamp,
+            status.kind === "done" && styles.lampDone,
+            status.kind === "failed" && styles.lampFailed,
+          ]}
+        />
         {statusText(status)}
       </span>
       <div sx={styles.versionLabel}>

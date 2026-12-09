@@ -1,9 +1,9 @@
 /**
  * The examples the footer offers: a multi-file starter, then one project per
  * thing Kirana does well (recipes, merging, relations, themes, motion). They
- * wear the brand: paper and ink, one scene hue each, EB Garamond for display
- * and Plus Jakarta Sans for text (the preview frame loads both), real content
- * only. Each reads in light and dark, since every colour is a pair.
+ * wear paper and ink with one hue each, EB Garamond for display and Plus
+ * Jakarta Sans for text (the preview frame loads both), real content only.
+ * Each reads in light and dark, since every colour is a pair.
  */
 import type { Shared } from "./share.ts"
 

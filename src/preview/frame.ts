@@ -15,8 +15,9 @@ import type { FromFrame, Scheme, ToFrame } from "./protocol.ts"
  */
 export function frameDocument(): string {
   const script = new URL(runtimeUrl, location.href).href
-  // The page's own faces, so a project starts in the brand's sans; its files
-  // (`/assets/*`) allow the frame's opaque origin.
+  // The page's stylesheet of faces, so a project starts in the sans the
+  // examples set their text in; its files (`/assets/*`) allow the frame's
+  // opaque origin.
   const fonts = new URL(fontsUrl, location.href).href
   return `<!doctype html>
 <html lang="en">
@@ -29,8 +30,9 @@ export function frameDocument(): string {
      styles always win over these. */
   @layer play-frame {
     :root { color-scheme: light dark; }
+    /* The ground is the output's pane, the page's white, so a project stands on it. */
     html, body { margin: 0; min-height: 100%; }
-    body { font-family: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 100vh; padding: 1.5rem; box-sizing: border-box; background: light-dark(#fcfbf8, #110e0b); color: light-dark(#1a1510, #f5f2ec); }
+    body { font-family: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 100vh; padding: 1.5rem; box-sizing: border-box; background: light-dark(oklch(0.995 0.001 270), oklch(0.19 0.006 270)); color: light-dark(oklch(0.19 0.006 270), oklch(0.96 0.002 270)); }
     /* The rendered elements are the centred grid's items, so a width in
        percent resolves against the frame. */
     #root { display: contents; }
