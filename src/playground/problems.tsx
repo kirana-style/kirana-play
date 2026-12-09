@@ -16,9 +16,6 @@ type Props = {
 
 const styles = {
   root: css({
-    borderTopWidth: "1px",
-    borderTopStyle: "solid",
-    borderTopColor: theme.border,
     maxHeight: "40%",
     flexShrink: 0,
     display: "flex",
@@ -29,10 +26,26 @@ const styles = {
     width: "100%",
     justifyContent: "flex-start",
     minHeight: "2.25rem",
-    borderRadius: 0,
     paddingInline: "1rem",
+    // On the pane's quiet tile a hover in the same grey would not show: the words darken instead.
+    backgroundColor: { base: "transparent", ":hover": "transparent" },
   }),
+  // The problems' lamp: lit red for an error, amber for a warning, unlit when there is neither.
+  lamp: css({
+    width: "0.375rem",
+    height: "0.375rem",
+    flexShrink: 0,
+    borderRadius: "50%",
+    backgroundColor: theme.mutedForeground,
+    opacity: 0.5,
+  }),
+  lampError: css({ backgroundColor: play.danger, opacity: 1 }),
+  lampWarning: css({ backgroundColor: play.warning, opacity: 1 }),
+  // On a narrow pane the counts give way, never the chevron.
   count: css({
+    minWidth: 0,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
     fontFamily: face.mono,
     fontWeight: 500,
     color: theme.mutedForeground,
@@ -112,6 +125,13 @@ export function Problems({ diagnostics, onOpen }: Props) {
         onClick={() => setOpen(!open)}
         sx={[ui.button, styles.summary]}
       >
+        <span
+          aria-hidden="true"
+          sx={[
+            styles.lamp,
+            errors > 0 ? styles.lampError : warnings > 0 && styles.lampWarning,
+          ]}
+        />
         Problems
         <span sx={styles.count}>
           {errors} {errors === 1 ? "error" : "errors"} · {warnings}{" "}

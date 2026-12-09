@@ -26,43 +26,46 @@ export const ui = {
     outlineWidth: "2px",
     whiteSpace: "nowrap",
   }),
-  /** A tab in a strip: underlined in ink when selected, as the kit's line tabs are. */
+  /**
+   * A tab in a strip, as the brand's switch draws one: the chosen one a plate of the page's white
+   * on the pane's quiet tile, the others its words alone.
+   */
   tab: css({
     position: "relative",
     display: "inline-flex",
     alignItems: "center",
+    flexShrink: 0,
     gap: "0.375rem",
-    height: "100%",
-    minHeight: "2.75rem",
-    paddingInline: "0.75rem",
+    height: "1.75rem",
+    paddingInline: "0.625rem",
     borderWidth: 0,
-    backgroundColor: "transparent",
+    borderRadius: "0.4375rem",
+    backgroundColor: {
+      base: "transparent",
+      '[aria-selected="true"]': theme.background,
+    },
     color: { base: theme.mutedForeground, ":hover": theme.foreground },
     fontFamily: font.sans,
     fontSize: "0.8125rem",
-    fontWeight: 600,
+    fontWeight: 500,
     cursor: "pointer",
     whiteSpace: "nowrap",
     outlineColor: play.accent,
     outlineOffset: "-2px",
     outlineStyle: { base: "none", ":focus-visible": "solid" },
     outlineWidth: "2px",
-    boxShadow: {
-      base: "none",
-      '[aria-selected="true"]': `inset 0 -2px 0 ${theme.foreground}`,
-    },
   }),
   selectedTab: css({
     color: { base: theme.foreground, ":hover": theme.foreground },
   }),
-  /** A strip of tabs or tools along a pane's top. */
+  /** A strip of tabs or tools along a pane's top, on the pane's own tile. */
   bar: css({
     display: "flex",
-    alignItems: "stretch",
-    minHeight: "2.75rem",
-    borderBottomWidth: "1px",
-    borderBottomStyle: "solid",
-    borderBottomColor: theme.border,
+    alignItems: "center",
+    flexShrink: 0,
+    gap: "2px",
+    minHeight: "3rem",
+    paddingInline: "0.5rem",
     overflowX: "auto",
     scrollbarWidth: "none",
   }),

@@ -31,10 +31,9 @@ export const radius = defineTokens(
 export const font = defineTokens(
   "font",
   {
-    // Kirana Play's face (src/theme/fonts.css), which the font axis does not offer.
-    sans: '"Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif',
-    heading:
-      '"Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif',
+    // Kirana Play's face, Geist (src/theme/fonts.css), the brand's one sans.
+    sans: '"Geist Variable", ui-sans-serif, system-ui, sans-serif',
+    heading: '"Geist Variable", ui-sans-serif, system-ui, sans-serif',
   },
   { variable: true }
 )

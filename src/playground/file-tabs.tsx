@@ -58,7 +58,7 @@ const styles = {
     borderWidth: "1px",
     borderStyle: "solid",
     borderColor: { base: play.accent, '[aria-invalid="true"]': play.danger },
-    backgroundColor: theme.card,
+    backgroundColor: theme.background,
     color: theme.foreground,
     fontFamily: face.mono,
     fontSize: "0.75rem",

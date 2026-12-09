@@ -14,16 +14,10 @@ import {
 
 import type { Scheme } from "@/preview/protocol.ts"
 import { Button } from "@/components/ui/button"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import { Icon } from "@/components/icon.tsx"
 
 import { KiranaMark, Wordmark } from "./brand.tsx"
+import { Segment } from "./segment.tsx"
 import { breakpoint } from "@/lib/kirana/scales"
 import { theme } from "@/lib/kirana/tokens"
 
@@ -58,11 +52,8 @@ const styles = {
     display: "flex",
     alignItems: "center",
     gap: "0.75rem",
-    minHeight: "3.5rem",
-    paddingInline: { base: "0.75rem", [breakpoint.md]: "1rem" },
-    borderBottomWidth: "1px",
-    borderBottomStyle: "solid",
-    borderBottomColor: theme.border,
+    minHeight: "3.75rem",
+    paddingInline: { base: "0.75rem", [breakpoint.md]: "1.25rem" },
   }),
   brand: css({
     display: "flex",
@@ -78,14 +69,14 @@ const styles = {
   spacer: css({ flexGrow: 1 }),
   /** The layouts only where both panes fit; the scheme at every width. */
   layouts: css({
-    display: { base: "none", [breakpoint.lg]: "flex" },
+    display: { base: "none", [breakpoint.lg]: "grid" },
   }),
   docs: css({
     display: { base: "none", [breakpoint.sm]: "inline-flex" },
   }),
 }
 
-/** A segmented choice of icons, each named by its tooltip and its label. */
+/** A set of icons as one switch, each named by its title and its label. */
 function Choices<T extends string>({
   label,
   choices,
@@ -100,31 +91,17 @@ function Choices<T extends string>({
   sx?: Sx
 }) {
   return (
-    <ToggleGroup
-      aria-label={label}
-      variant="outline"
-      size="sm"
-      spacing={0}
-      value={[value]}
-      onValueChange={(next: string[]) => {
-        // A pressed item pressed again would leave nothing chosen: keep it.
-        if (next[0]) onChange(next[0] as T)
-      }}
+    <Segment
+      label={label}
+      value={value}
+      onChange={onChange}
       sx={sx}
-    >
-      {choices.map((choice) => (
-        <Tooltip key={choice.id}>
-          <TooltipTrigger
-            render={
-              <ToggleGroupItem value={choice.id} aria-label={choice.label} />
-            }
-          >
-            <Icon icon={choice.icon} />
-          </TooltipTrigger>
-          <TooltipContent>{choice.label}</TooltipContent>
-        </Tooltip>
-      ))}
-    </ToggleGroup>
+      options={choices.map((choice) => ({
+        id: choice.id,
+        label: choice.label,
+        content: <Icon icon={choice.icon} />,
+      }))}
+    />
   )
 }
 
@@ -137,50 +114,48 @@ export function Header({
   onLayout,
 }: Props) {
   return (
-    <TooltipProvider>
-      <header sx={styles.header}>
-        <a href="/" aria-label="kirana play, home" sx={styles.brand}>
-          <KiranaMark />
-          <Wordmark />
-        </a>
-        <div sx={styles.spacer} />
-        <Choices
-          label="Layout"
-          choices={LAYOUTS}
-          value={layout}
-          onChange={onLayout}
-          sx={styles.layouts}
-        />
-        <Choices
-          label="Colour scheme"
-          choices={SCHEMES}
-          value={scheme}
-          onChange={onScheme}
-        />
-        <Button
-          variant="ghost"
-          size="sm"
-          nativeButton={false}
-          render={
-            <a
-              href="https://kirana.style/docs"
-              target="_blank"
-              rel="noreferrer"
-            />
-          }
-          sx={styles.docs}
-        >
-          Docs
-        </Button>
-        <Button
-          size="sm"
-          aria-label={shared ? "Link copied" : "Share"}
-          onClick={onShare}
-        >
-          <Icon icon={Link01Icon} />
-          <span sx={styles.wide}>{shared ? "Link copied" : "Share"}</span>
-        </Button>
-      </header>
-    </TooltipProvider>
+    <header sx={styles.header}>
+      <a href="/" aria-label="kirana play, home" sx={styles.brand}>
+        <KiranaMark />
+        <Wordmark />
+      </a>
+      <div sx={styles.spacer} />
+      <Choices
+        label="Layout"
+        choices={LAYOUTS}
+        value={layout}
+        onChange={onLayout}
+        sx={styles.layouts}
+      />
+      <Choices
+        label="Colour scheme"
+        choices={SCHEMES}
+        value={scheme}
+        onChange={onScheme}
+      />
+      <Button
+        variant="ghost"
+        size="sm"
+        nativeButton={false}
+        render={
+          <a
+            href="https://kirana.style/docs"
+            target="_blank"
+            rel="noreferrer"
+          />
+        }
+        sx={styles.docs}
+      >
+        Docs
+      </Button>
+      <Button
+        size="sm"
+        aria-label={shared ? "Link copied" : "Share"}
+        onClick={onShare}
+      >
+        <Icon icon={Link01Icon} />
+        <span sx={styles.wide}>{shared ? "Link copied" : "Share"}</span>
+      </Button>
+    </header>
   )
 }

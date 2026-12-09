@@ -9,7 +9,6 @@ import { startTypeScript } from "@/language/client.ts"
 import { connectFrame, frameDocument } from "@/preview/frame.ts"
 import type { Frame } from "@/preview/frame.ts"
 import type { Scheme } from "@/preview/protocol.ts"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 
 import type { Example } from "./examples.ts"
 import { FileTabs } from "./file-tabs.tsx"
@@ -19,6 +18,7 @@ import type { Layout } from "./header.tsx"
 import { OutputPane } from "./output-pane.tsx"
 import type { OutputTab } from "./output-pane.tsx"
 import { Problems } from "./problems.tsx"
+import { Segment } from "./segment.tsx"
 import {
   filesOf,
   freshName,
@@ -32,7 +32,7 @@ import { encodeShared } from "./share.ts"
 import { useCompiler } from "./use-compiler.ts"
 import { breakpoint } from "@/lib/kirana/scales"
 import { theme } from "@/lib/kirana/tokens"
-import { play } from "@/theme/tokens.ts"
+import { field } from "@/theme/bloom.ts"
 
 const SCHEME = "kirana-play:scheme"
 const LAYOUT = "kirana-play:layout"
@@ -50,14 +50,10 @@ const styles = {
   /** Below 64rem one pane at a time, chosen by the switch above them. */
   switcher: css({
     display: { base: "flex", [breakpoint.lg]: "none" },
-    gap: "0.25rem",
-    padding: "0.375rem",
-    borderBottomWidth: "1px",
-    borderBottomStyle: "solid",
-    borderBottomColor: theme.border,
+    paddingInline: "0.75rem",
+    paddingBlockEnd: "0.5rem",
   }),
-  switches: css({ flexGrow: 1 }),
-  switch: css({ flexGrow: 1 }),
+  grow: css({ flexGrow: 1 }),
   // A column, not a grid: the pane switch is not displayed on wide screens,
   // and the panes must take the rest whether it is or not.
   main: css({ display: "flex", flexDirection: "column", minHeight: 0 }),
@@ -68,12 +64,19 @@ const styles = {
     gridTemplateColumns: "minmax(0, 1fr)",
     minHeight: 0,
     minWidth: 0,
+    // The panes stand apart on the page, with air round them.
+    paddingInline: { base: "0.5rem", [breakpoint.md]: "0.75rem" },
   }),
+  // Both lie on a quiet tile. The output's colour is a band along its top, behind its switch;
+  // what the compiler made stands under it, on a pane of the page's white.
   pane: css({
     display: "flex",
     flexDirection: "column",
     minHeight: 0,
     minWidth: 0,
+    overflow: "hidden",
+    borderRadius: "1.125rem",
+    backgroundColor: theme.muted,
   }),
   // One or the other, never both: merged after `hidden`, this one's flex from 64rem would survive
   // it (merging replaces entries, not properties), and a layout's hidden pane showed a 44px strip.
@@ -81,24 +84,43 @@ const styles = {
     display: { base: "none", [breakpoint.lg]: "flex" },
   }),
   hidden: css({ display: "none" }),
-  editor: css({
-    flexGrow: 1,
-    flexBasis: 0,
-    minHeight: 0,
-    backgroundColor: theme.card,
-  }),
+  // The code has no ground of its own: it lies on its pane's quiet tile.
+  editor: css({ flexGrow: 1, flexBasis: 0, minHeight: 0 }),
   divider: css({
     display: { base: "none", [breakpoint.lg]: "block" },
-    backgroundColor: { base: theme.border, ":hover": play.accent },
+    // The gap between the panes is the handle: a grip shows in it, darker under the pointer.
+    position: "relative",
     touchAction: "none",
+    "::after": {
+      content: "''",
+      position: "absolute",
+      inset: 0,
+      margin: "auto",
+      borderRadius: "999px",
+      backgroundColor: theme.mutedForeground,
+      opacity: { base: 0.35, ":hover": 0.9 },
+      transitionProperty: "opacity",
+      transitionDuration: "150ms",
+    },
   }),
   dividerSplit: css({
-    width: "1px",
+    width: "0.75rem",
     cursor: "col-resize",
-    boxShadow: "0 0 0 3px transparent",
+    "::after": { width: "3px", height: "2rem" },
   }),
-  dividerStacked: css({ height: "1px", cursor: "row-resize" }),
+  dividerStacked: css({
+    height: "0.75rem",
+    cursor: "row-resize",
+    "::after": { width: "2rem", height: "3px" },
+  }),
 }
+
+/** The band over the output takes a colourway from what the output shows. */
+const OUTPUT_WAYS = {
+  preview: field.azure,
+  css: field.orchid,
+  compiled: field.lagoon,
+} as const
 
 function readStored<T extends string>(
   key: string,
@@ -287,22 +309,16 @@ export function Playground() {
       />
       <div sx={styles.main}>
         <div sx={styles.switcher}>
-          <ToggleGroup
-            aria-label="Pane"
-            variant="outline"
-            spacing={0}
-            value={[pane]}
-            onValueChange={(next: string[]) => {
-              if (next[0]) setPane(next[0] as typeof pane)
-            }}
-            sx={styles.switches}
-          >
-            {(["code", "output"] as const).map((id) => (
-              <ToggleGroupItem key={id} value={id} sx={styles.switch}>
-                {id === "code" ? "Code" : "Output"}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+          <Segment
+            label="Pane"
+            value={pane}
+            onChange={setPane}
+            sx={styles.grow}
+            options={[
+              { id: "code", label: "Code" },
+              { id: "output", label: "Output" },
+            ]}
+          />
         </div>
         <div
           ref={panes}
@@ -423,6 +439,7 @@ export function Playground() {
             ]}
           >
             <OutputPane
+              way={OUTPUT_WAYS[tab]}
               tab={tab}
               onTab={setTab}
               output={output}
