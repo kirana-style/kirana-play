@@ -2,10 +2,10 @@
  * The editor's TypeScript: a language service over the project's files, the
  * types they import (React, csstype, Kirana's core) and TypeScript's own
  * libraries, all in memory. TypeScript 6 is the last release written in
- * JavaScript; the repository's own checks run TypeScript 7, which has no
- * browser build.
+ * JavaScript; the repository's own checks run tsrs, a native port of
+ * TypeScript 7, which has no browser build.
  */
-import ts from "typescript-browser"
+import ts from "typescript"
 import {
   createSystem,
   createVirtualTypeScriptEnvironment,
@@ -42,17 +42,9 @@ const OPTIONS: ts.CompilerOptions = {
 
 type Loaders = Record<string, () => Promise<string>>
 
-/**
- * `@typescript/vfs` is typed against the package named `typescript`, which in
- * this repository is TypeScript 7, without the language service's types. At
- * run time it is handed TypeScript 6 and uses the same API, so the two meet
- * here, cast once each way.
- */
-type VfsTypeScript = Parameters<typeof createVirtualTypeScriptEnvironment>[2]
-
 /** TypeScript's libraries, each loaded when the chain from `lib` reaches it. */
 const LIBRARIES = import.meta.glob(
-  "../../node_modules/typescript-browser/lib/lib.*.d.ts",
+  "../../node_modules/typescript/lib/lib.*.d.ts",
   { query: "?raw", import: "default" }
 ) as Loaders
 
@@ -116,10 +108,8 @@ function start(): Promise<VirtualTypeScriptEnvironment> {
     return createVirtualTypeScriptEnvironment(
       createSystem(map),
       roots.map(path),
-      ts as unknown as VfsTypeScript,
-      OPTIONS as unknown as Parameters<
-        typeof createVirtualTypeScriptEnvironment
-      >[3]
+      ts,
+      OPTIONS
     )
   })()
   return environment
@@ -145,7 +135,7 @@ async function at(file: string, code: string) {
     project = { ...project, [file]: code }
     env.createFile(path(file), code)
   }
-  return env.languageService as unknown as ts.LanguageService
+  return env.languageService
 }
 
 /**
@@ -166,7 +156,7 @@ async function valuesAt(
     `${code.slice(0, wordStart)}"${word}"${code.slice(offset)}`
   )
   try {
-    const service = env.languageService as unknown as ts.LanguageService
+    const service = env.languageService
     const info = service.getCompletionsAtPosition(
       path(file),
       wordStart + 1 + word.length,
