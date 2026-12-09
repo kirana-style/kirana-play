@@ -183,11 +183,13 @@ function summariesOf(
   for (const file of Object.keys(files).filter(isModule)) {
     try {
       const textDocument = { uri: language.uri(file) }
+      // The file's own lines: a position is a 32-bit number, and an end past
+      // that reads as no range at all.
       const hints = language.request("textDocument/inlayHint", {
         textDocument,
         range: {
           start: { line: 0, character: 0 },
-          end: { line: Number.MAX_SAFE_INTEGER, character: 0 },
+          end: { line: files[file]!.split("\n").length, character: 0 },
         },
       }) as LspHint[] | null
       const lenses = language.request("textDocument/codeLens", {
