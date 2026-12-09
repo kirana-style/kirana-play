@@ -93,7 +93,7 @@ try {
   const text = (await frame?.evaluate(() => document.body.innerText)) ?? ""
   check(
     "the frame renders it",
-    text.includes("Write a style, read its CSS"),
+    text.includes("Write a style.") && text.includes("Read its CSS."),
     text.slice(0, 120)
   )
   const tokenized = await frame?.evaluate(
@@ -101,7 +101,8 @@ try {
   )
   check(
     "the stylesheet reaches the frame",
-    tokenized === "14px",
+    // The card's corners, `radius.card` from tokens.ts.
+    tokenized === "20px",
     String(tokenized)
   )
 
@@ -273,7 +274,7 @@ try {
   await page.getByRole("tab", { name: /app\.tsx/ }).click()
   await page.locator('[aria-label="app.tsx source"]').click()
   await page.keyboard.press("Control+End")
-  await page.keyboard.type("\nconst probe = color.")
+  await page.keyboard.type("\nconst probe = tone.")
   const completions = page.locator(".cm-tooltip-autocomplete li")
   await completions
     .first()
@@ -282,14 +283,14 @@ try {
   const offered = await completions.allInnerTexts()
   check(
     "TypeScript completes a token",
-    offered.some((label) => label.includes("hue")),
+    offered.some((label) => label.includes("quiet")),
     offered.slice(0, 8).join(", ")
   )
   await page.keyboard.press("Escape")
 
   // At a property's value with no quote yet, the property's values come
   // first, quoted.
-  await page.keyboard.type("hue")
+  await page.keyboard.type("quiet")
   await page.keyboard.press("Escape")
   await page.keyboard.type("\nconst value = css({ display: g")
   await completions

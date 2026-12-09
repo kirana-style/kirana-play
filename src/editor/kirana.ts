@@ -30,6 +30,7 @@ import type {
   Summary,
   Theme,
 } from "@/engine/protocol.ts"
+import { MARK_URI } from "@/playground/mark.ts"
 
 export type KiranaHover = (
   file: string,
@@ -247,7 +248,8 @@ function inline(text: string, parent: HTMLElement) {
       if (!IMAGE.test(image[2]!)) continue
       const img = document.createElement("img")
       img.alt = image[1]!
-      img.src = image[2]!
+      // The server's own icon is the mark of the engine's release: the page's current one instead.
+      img.src = image[1] === "Kirana" ? MARK_URI : image[2]!
       parent.append(img)
       continue
     }
