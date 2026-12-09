@@ -530,9 +530,11 @@ export default function Bundlers() {
                 onClick={() => setChosen(bundler)}
                 sx={[styles.option, selected && styles.selected]}
               >
-                <span sx={styles.name}>{bundler.name}</span>
-                <span sx={styles.package}>{bundler.package}</span>
-                <span sx={styles.note}>{bundler.note}</span>
+                <span sx={[styles.face, selected && styles.chosenFace]}>
+                  <span sx={styles.name}>{bundler.name}</span>
+                  <span sx={styles.package}>{bundler.package}</span>
+                  <span sx={styles.note}>{bundler.note}</span>
+                </span>
               </button>
             )
           })}
@@ -577,9 +579,8 @@ const styles = {
   }),
   option: css({
     display: "grid",
-    gap: "0.25rem",
-    justifyItems: "start",
-    padding: "1rem 1.125rem",
+    // Room for the field round the chosen option's face.
+    padding: "0.3125rem",
     borderRadius: "0.875rem",
     borderWidth: "1px",
     borderStyle: "solid",
@@ -597,17 +598,28 @@ const styles = {
     outlineOffset: "2px",
     outlineColor: blue,
   }),
-  // The chosen option stands on a small field, lagoon: sea green through teal.
+  // The chosen option is a small field, lagoon (sea green through teal), with
+  // its words on a white face: colour round the words, never under them.
   selected: css({
     borderColor: { base: "transparent", ":hover": "transparent" },
     backgroundColor: { base: "oklch(0.7 0.11 190)", ":hover": "oklch(0.7 0.11 190)" },
     backgroundImage:
       "radial-gradient(ellipse 70% 60% at 15% 10%, oklch(0.86 0.1 150) 0, transparent 100%), radial-gradient(ellipse 60% 70% at 90% 90%, oklch(0.55 0.13 215) 0, transparent 100%)",
-    color: "oklch(0.19 0.006 270)",
+  }),
+  face: css({
+    display: "grid",
+    gap: "0.25rem",
+    justifyItems: "start",
+    padding: "0.6875rem 0.8125rem",
+    borderRadius: "0.625rem",
+  }),
+  chosenFace: css({
+    backgroundColor: paper,
+    boxShadow: "0 0 0 3px oklch(1 0 0 / 0.3), 0 8px 14px -8px oklch(0.2 0.02 270 / 0.32)",
   }),
   name: css({ fontSize: "0.9375rem", fontWeight: 600 }),
   package: css({ fontFamily: mono, fontSize: "0.75rem" }),
-  note: css({ fontSize: "0.8125rem", opacity: 0.72 }),
+  note: css({ fontSize: "0.8125rem", color: quiet }),
   // A field, citrus: yellow against blue, with the commands on a pane.
   field: css({
     display: "grid",
@@ -789,7 +801,7 @@ const styles = {
   // A field, orchid: pink and magenta into violet, with the headline on a pane.
   aside: css({
     display: "grid",
-    alignContent: "end",
+    alignContent: "start",
     minHeight: { base: "13rem", "@media (min-width: 44rem)": "100%" },
     padding: "1.25rem",
     backgroundColor: "oklch(0.8 0.14 345)",
@@ -822,7 +834,7 @@ const styles = {
     transitionProperty: "opacity",
     transitionDuration: "150ms",
   }),
-  top: css({ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "1rem" }),
+  top: css({ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem" }),
   name: css({
     fontSize: "0.8125rem",
     fontWeight: 500,
@@ -866,18 +878,19 @@ const styles = {
     transitionDuration: "180ms",
   }),
   hint: css({ fontSize: "0.8125rem", lineHeight: 1.45, color: { base: quiet, [invalid]: red } }),
+  // A quiet key, as the page's other small controls are: ink on mist.
   show: css({
+    height: "1.75rem",
     minHeight: { "@media (pointer: coarse)": "2.75rem" },
-    padding: 0,
+    paddingInline: "0.625rem",
     borderWidth: 0,
-    backgroundColor: "transparent",
-    color: blue,
+    borderRadius: "0.5rem",
+    backgroundColor: { base: mist, ":hover:not(:disabled)": line },
+    color: ink,
     fontFamily: "inherit",
-    fontSize: "0.8125rem",
+    fontSize: "0.75rem",
     fontWeight: 500,
-    cursor: "pointer",
-    textDecorationLine: { base: "none", ":hover": "underline" },
-    textUnderlineOffset: "0.2em",
+    cursor: { base: "pointer", ":disabled": "default" },
     outlineStyle: { base: "none", ":focus-visible": "solid" },
     outlineWidth: "2px",
     outlineOffset: "2px",
@@ -929,6 +942,8 @@ const way = defineTokens(
     one: "oklch(0.72 0.16 240)",
     two: "oklch(0.38 0.2 268)",
     three: "oklch(0.86 0.08 225)",
+    // The ring round the chosen card: the colourway's own deep colour.
+    edge: "oklch(0.55 0.2 262)",
   },
   { variable: true }
 )
@@ -940,18 +955,21 @@ const ember = defineTheme(way, {
   one: "oklch(0.9 0.09 70)",
   two: "oklch(0.68 0.21 32)",
   three: "oklch(0.7 0.12 235)",
+  edge: "oklch(0.66 0.19 40)",
 })
 const lagoon = defineTheme(way, {
   ground: "oklch(0.7 0.11 190)",
   one: "oklch(0.86 0.1 150)",
   two: "oklch(0.55 0.13 215)",
   three: "oklch(0.9 0.08 100)",
+  edge: "oklch(0.6 0.11 195)",
 })
 const night = defineTheme(way, {
   ground: "oklch(0.2 0.06 275)",
   one: "oklch(0.42 0.16 285)",
   two: "oklch(0.3 0.1 262)",
   three: "oklch(0.52 0.2 320)",
+  edge: "oklch(0.62 0.2 300)",
 })
 
 // Four colourways, each named for what is in it. The last is set in the dark
@@ -1014,7 +1032,7 @@ const styles = {
     transitionProperty: "box-shadow, translate",
     transitionDuration: "200ms",
   }),
-  chosen: css({ translate: "0 -4px", boxShadow: "0 0 0 2px " + blue }),
+  chosen: css({ translate: "0 -4px", borderColor: "transparent", boxShadow: "0 0 0 2px " + way.edge }),
   // The field, drawn from the colourway's tokens: whichever theme is around it.
   field: css({
     height: "7rem",
@@ -1198,9 +1216,10 @@ const styles = {
     borderRadius: "inherit",
     backgroundColor: { base: blue, '[data-done="true"]': green },
     animationName: fill,
-    // Without motion the bar is simply full: the colour still says when it is done.
-    animationDuration: { base: "1.8s", [calm]: "0s" },
-    animationTimingFunction: "cubic-bezier(0.3, 0.7, 0.4, 1)",
+    // How far the work has gone is information, so the bar always fills; for
+    // people who ask for less motion it steps instead of gliding.
+    animationDuration: "1.8s",
+    animationTimingFunction: { base: "cubic-bezier(0.3, 0.7, 0.4, 1)", [calm]: "steps(6, end)" },
     animationFillMode: "both",
     transitionProperty: "background-color",
     transitionDuration: "300ms",

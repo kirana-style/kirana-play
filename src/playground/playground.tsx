@@ -35,6 +35,8 @@ import { theme } from "@/lib/kirana/tokens"
 import { field } from "@/theme/bloom.ts"
 
 const SCHEME = "kirana-play:scheme"
+/** The order `D` steps through, as the sites' theme key does. */
+const SCHEME_CYCLE: readonly Scheme[] = ["system", "light", "dark"]
 const LAYOUT = "kirana-play:layout"
 
 const styles = {
@@ -193,6 +195,34 @@ export function Playground() {
     document.documentElement.dataset.mode = scheme
     frame?.scheme(scheme)
   }, [scheme, frame])
+
+  // `D` steps the scheme, System, Light, Dark, as on the Kirana site and Kirana UI's:
+  // never while the reader types (the editor is content-editable) or holds a modifier.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "d" || event.repeat) return
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)
+        return
+      const target = event.target
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+      )
+        return
+      event.preventDefault()
+      setScheme((current) => {
+        const next =
+          SCHEME_CYCLE[
+            (SCHEME_CYCLE.indexOf(current) + 1) % SCHEME_CYCLE.length
+          ]!
+        store(SCHEME, next)
+        return next
+      })
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [])
 
   useEffect(() => {
     const timer = setTimeout(() => saveProject(project), 300)

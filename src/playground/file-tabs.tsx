@@ -28,8 +28,33 @@ type Props = {
   onRemove: (name: string) => void
 }
 
+/** Under the chosen tab: a hairline rim and a short fall, as a plate of the brand's switch lies. */
+const PLATE = `0 0 0 1px ${theme.border}, 0 1px 2px oklch(0.2 0.02 270 / 0.1), 0 3px 8px -4px oklch(0.2 0.02 270 / 0.18)`
+
 const styles = {
-  tab: css({ paddingInline: "0.75rem 0.375rem" }),
+  // A file's tab: its words quiet, a shade under the pointer; the chosen one a raised plate of the
+  // page's white with its words in ink and its icon in the brand's blue.
+  tab: css({
+    height: "2rem",
+    paddingInline: "0.75rem 0.375rem",
+    borderRadius: "0.5rem",
+    backgroundColor: {
+      base: "transparent",
+      ":hover": "light-dark(oklch(0.19 0.006 270 / 0.05), oklch(1 0 0 / 0.06))",
+      '[aria-selected="true"]': theme.background,
+    },
+    boxShadow: { base: "none", '[aria-selected="true"]': PLATE },
+    transitionProperty: "background-color, box-shadow, color",
+    transitionDuration: "150ms",
+  }),
+  bar: css({ gap: "0.25rem" }),
+  icon: css({
+    color: {
+      base: theme.mutedForeground,
+      ':is([aria-selected="true"] *)': play.accent,
+    },
+    opacity: { base: 0.7, ':is([aria-selected="true"] *)': 1 },
+  }),
   dot: css({
     width: "0.375rem",
     height: "0.375rem",
@@ -38,15 +63,23 @@ const styles = {
   }),
   error: css({ backgroundColor: play.danger }),
   warning: css({ backgroundColor: play.warning }),
+  // Shown on the chosen tab and the one under the pointer, so a row of files is not a row of crosses.
   close: css({
     display: "grid",
     placeItems: "center",
     width: "1.25rem",
     height: "1.25rem",
-    borderRadius: "0.25rem",
+    borderRadius: "0.3125rem",
     color: theme.mutedForeground,
     backgroundColor: { base: "transparent", ":hover": theme.muted },
-    opacity: { base: 0.6, ":hover": 1 },
+    opacity: {
+      base: 0,
+      ':is([role="tab"]:hover *)': 0.7,
+      ':is([aria-selected="true"] *)': 0.7,
+      ":hover": 1,
+    },
+    transitionProperty: "opacity",
+    transitionDuration: "150ms",
   }),
   input: css({
     width: "9rem",
@@ -88,7 +121,7 @@ export function FileTabs({
   }
 
   return (
-    <div role="tablist" aria-label="Files" sx={ui.bar}>
+    <div role="tablist" aria-label="Files" sx={[ui.bar, styles.bar]}>
       {files.map((file) => {
         const selected = file.name === active
         const config = file.name === CONFIG_FILE
@@ -132,7 +165,10 @@ export function FileTabs({
             }}
             sx={[ui.tab, styles.tab, selected && ui.selectedTab]}
           >
-            <Icon icon={config ? Settings02Icon : FileCodeIcon} />
+            <Icon
+              icon={config ? Settings02Icon : FileCodeIcon}
+              sx={styles.icon}
+            />
             <span sx={ui.mono}>{file.name}</span>
             {problem && (
               <span
