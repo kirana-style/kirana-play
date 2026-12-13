@@ -80,6 +80,24 @@ try {
     response?.headers()["cross-origin-embedder-policy"] === "require-corp" &&
       (await page.evaluate(() => crossOriginIsolated))
   )
+  // A build's own files are named after their content and kept; the page is asked for again. A
+  // development server has no such files, so there is nothing to check there.
+  const fingerprinted = await page.evaluate(() =>
+    [...document.scripts]
+      .map((script) => script.src)
+      .find((src) => src !== "" && new URL(src).pathname.startsWith("/assets/"))
+  )
+  if (fingerprinted) {
+    const kept =
+      (await page.request.get(fingerprinted)).headers()["cache-control"] ?? ""
+    check(
+      "a fingerprinted file is kept for a year",
+      kept.includes("max-age=31536000") && kept.includes("immutable"),
+      kept
+    )
+    const asked = response?.headers()["cache-control"] ?? ""
+    check("the page is asked for again", !asked.includes("immutable"), asked)
+  }
   const status = await settled(page)
   check("the engine compiles the starter", status.state === "done", status.text)
   // Nothing after this can pass without an engine: stop with the reason.
