@@ -199,7 +199,10 @@ function summariesOf(
         textDocument,
       }) as LspColour[] | null
       // A diagnostic the server can repair (`width: 5` → `"5px"`, a
-      // misspelt property) carries its quick fix to the editor.
+      // misspelt name) carries its quick fixes to the editor, one per name
+      // its help offers. The diagnostic goes back with the data the server
+      // publishes it with: from 0.4.7 a misspelt name's fix is read from its
+      // help.
       const fixes = diagnostics.flatMap((diagnostic): Fix[] => {
         const range = lspRange(diagnostic)
         if (diagnostic.file !== file || !range) return []
@@ -211,27 +214,28 @@ function summariesOf(
               {
                 range,
                 message: diagnostic.message,
-                data: { code: diagnostic.code },
+                data: { code: diagnostic.code, help: diagnostic.help },
               },
             ],
           },
         }) as LspAction[] | null
-        const fix = actions?.find((action) => action.kind === "quickfix")
-        const edits = fix && Object.values(fix.edit?.changes ?? {}).flat()
-        return fix && edits?.length
-          ? [
-              {
-                ...range.start,
-                code: diagnostic.code,
-                title: fix.title,
-                edits: edits.map((change) => ({
-                  start: change.range.start,
-                  end: change.range.end,
-                  text: change.newText,
-                })),
-              },
-            ]
-          : []
+        return (actions ?? []).flatMap((action): Fix[] => {
+          const edits = Object.values(action.edit?.changes ?? {}).flat()
+          return action.kind === "quickfix" && edits.length
+            ? [
+                {
+                  ...range.start,
+                  code: diagnostic.code,
+                  title: action.title,
+                  edits: edits.map((change) => ({
+                    start: change.range.start,
+                    end: change.range.end,
+                    text: change.newText,
+                  })),
+                },
+              ]
+            : []
+        })
       })
       summaries[file] = {
         source: files[file]!,

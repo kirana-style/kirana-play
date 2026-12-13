@@ -14,6 +14,7 @@ const SOURCES = [
   "!**/dist/**",
   "!**/.tanstack/**",
   "!**/.wrangler/**",
+  "!**/.cloudflare/**",
   "!.agents/**",
   "!.claude/**",
   "bun.lock",
@@ -30,7 +31,7 @@ export default defineConfig({
       ? []
       : [
           // First: it takes over the "ssr" environment before TanStack Start configures it, so the
-          // server half runs in workerd, the runtime the `play` Worker uses (wrangler.jsonc).
+          // server half runs in workerd, the runtime the `play` Worker uses (cloudflare.config.ts).
           cloudflare({ viteEnvironment: { name: "ssr" } }),
           // Ahead of the framework plugins, so modules reach them already compiled.
           kirana(),
@@ -78,8 +79,9 @@ export default defineConfig({
         command: "vp check --deny-warnings",
         cache: { input: SOURCES, output: [] },
       },
-      // `build` is package.json's script: the Worker and its static files into dist/, where a
-      // Kirana compiler error fails it.
+      // `build` is package.json's script: the Worker and its static files, the Build Output that
+      // `cf deploy --prebuilt` uploads, into .cloudflare/output, where a Kirana compiler error
+      // fails it.
       test: {
         command: "vp test run",
         cache: { input: SOURCES, output: [] },
@@ -111,6 +113,7 @@ export default defineConfig({
       "**/.tanstack/**",
       "**/.vinxi/**",
       "**/.wrangler/**",
+      "**/.cloudflare/**",
       "**/routeTree.gen.ts",
       "bun.lock",
       ".agents/**",
@@ -140,6 +143,7 @@ export default defineConfig({
       "**/.tanstack/**",
       "**/.vinxi/**",
       "**/.wrangler/**",
+      "**/.cloudflare/**",
       "**/routeTree.gen.ts",
       "**/vite.config.*.timestamp-*.*",
     ],

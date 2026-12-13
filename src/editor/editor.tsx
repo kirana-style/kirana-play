@@ -62,8 +62,8 @@ function offsetOf(doc: Text, position: Position): number {
 }
 
 /**
- * Kirana's diagnostics as lint marks, each with its quick fix when the
- * language server has one (`fixes`, for the same text).
+ * Kirana's diagnostics as lint marks, each with its quick fixes when the
+ * language server has some (`fixes`, for the same text).
  */
 export function toLint(
   doc: Text,
@@ -77,12 +77,24 @@ export function toLint(
       ? Math.max(offsetOf(doc, diagnostic.end), from)
       : from
     const help = diagnostic.help.map((line) => `\nhelp: ${line}`).join("")
-    const fix = fixes.find(
-      (candidate) =>
-        candidate.code === diagnostic.code &&
-        candidate.line === diagnostic.start!.line - 1 &&
-        candidate.character === diagnostic.start!.column - 1
-    )
+    const actions = fixes
+      .filter(
+        (candidate) =>
+          candidate.code === diagnostic.code &&
+          candidate.line === diagnostic.start!.line - 1 &&
+          candidate.character === diagnostic.start!.column - 1
+      )
+      .map((fix) => ({
+        name: fix.title,
+        apply: (view: EditorView) =>
+          view.dispatch({
+            changes: fix.edits.map((change) => ({
+              from: placeOffset(view.state.doc, change.start),
+              to: placeOffset(view.state.doc, change.end),
+              insert: change.text,
+            })),
+          }),
+      }))
     return [
       {
         from,
@@ -90,21 +102,7 @@ export function toLint(
         severity: diagnostic.severity,
         source: `${diagnostic.code} ${diagnostic.name}`,
         message: `${diagnostic.message}${help}`,
-        actions: fix
-          ? [
-              {
-                name: fix.title,
-                apply: (view: EditorView) =>
-                  view.dispatch({
-                    changes: fix.edits.map((change) => ({
-                      from: placeOffset(view.state.doc, change.start),
-                      to: placeOffset(view.state.doc, change.end),
-                      insert: change.text,
-                    })),
-                  }),
-              },
-            ]
-          : undefined,
+        actions: actions.length ? actions : undefined,
       },
     ]
   })
