@@ -6,6 +6,7 @@ dist
 .dev.vars*
 .tanstack
 .wrangler
+.cloudflare
 .output
 *.tsbuildinfo
 coverage

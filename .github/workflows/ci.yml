@@ -66,14 +66,15 @@ jobs:
       - name: Install Chromium
         run: bunx playwright install --with-deps chromium
 
+      # `vp preview` runs the built Worker in workerd, with its static assets and their _headers.
       - name: Serve the Worker
         run: |
-          bunx wrangler dev --port 8787 > wrangler.log 2>&1 &
+          vp preview --port 8787 --strictPort > preview.log 2>&1 &
           for attempt in $(seq 1 60); do
             curl -sf -o /dev/null http://localhost:8787/ && exit 0
             sleep 1
           done
-          cat wrangler.log
+          cat preview.log
           exit 1
 
       - name: The playground end to end

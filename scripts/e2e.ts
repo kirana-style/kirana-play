@@ -1,11 +1,11 @@
 /**
- * The playground in a browser, end to end: the built Worker (`wrangler dev`)
+ * The playground in a browser, end to end: the built Worker (`vp preview`)
  * serves the page, the engine of the version it opens with compiles the
  * starter, the CSS pane shows its layers, the sandboxed frame renders it, a
  * typo shows as a problem, a shared link opens the same project, and the
  * editor shows Kirana's summary after `sx` and TypeScript's completions.
  *
- *   vp run build && bunx wrangler dev --port 8787 &
+ *   vp run build && vp preview --port 8787 &
  *   bun scripts/e2e.ts                     # http://localhost:8787/
  *   bun scripts/e2e.ts --url <base>
  */
@@ -230,6 +230,43 @@ try {
     "a typo is a problem",
     problems.includes("KRN1202"),
     problems.slice(0, 160)
+  )
+
+  // A misspelt property comes with the language server's quick fix, which
+  // writes the name its help offers.
+  await page.keyboard.type('export const misspelt = css({ colr: "red" })\n')
+  await page
+    .waitForFunction(
+      () =>
+        /KRN1201/.test(
+          document.querySelector('section[aria-label="Problems"]')
+            ?.textContent ?? ""
+        ),
+      undefined,
+      { timeout: 10_000 }
+    )
+    .catch(() => undefined)
+  // The editor's list of its diagnostics (Ctrl+Shift+M), where each one's
+  // fixes are buttons: a hover would race TypeScript's own card.
+  await page.keyboard.press("Control+Shift+M")
+  const action = page.locator(".cm-diagnosticAction", {
+    hasText: "Change to color",
+  })
+  const hasFix = await action
+    .waitFor({ timeout: 10_000 })
+    .then(() => true)
+    .catch(() => false)
+  if (hasFix) await action.click()
+  await page
+    .locator(".cm-panel-lint ul")
+    .first()
+    .press("Escape", { timeout: 5_000 })
+    .catch(() => undefined)
+  const fixed = await page.locator('[aria-label="card.tsx source"]').innerText()
+  check(
+    "a misspelt property has its quick fix",
+    hasFix && fixed.includes('misspelt = css({ color: "red" })'),
+    hasFix ? "the fix did not apply" : "no fix offered"
   )
 
   await page.getByRole("button", { name: "Share" }).click()
