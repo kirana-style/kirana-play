@@ -10,3 +10,7 @@
 /assets/*
   Access-Control-Allow-Origin: *
   Cross-Origin-Resource-Policy: cross-origin
+  # The build names every file here after its content, so a name never serves two things and a
+  # browser may keep it for a year. The page and the icons keep their names across deploys, and
+  # are asked for again on every visit.
+  Cache-Control: public, max-age=31536000, immutable
