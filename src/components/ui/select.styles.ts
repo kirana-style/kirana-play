@@ -61,7 +61,7 @@ export const select = {
       '[data-size="sm"]': `min(${radius.md}, 10px)`,
     },
     zIndex: { ':is([data-slot="button-group"] *)': { ":focus-visible": 10 } },
-    borderTopLeftRadius: {
+    borderStartStartRadius: {
       ':is([data-slot="button-group"] *)': {
         "[data-slot]": {
           ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]) ~ :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -75,7 +75,7 @@ export const select = {
         },
       },
     },
-    borderTopRightRadius: {
+    borderStartEndRadius: {
       ':is([data-slot="button-group"] *)': {
         "[data-slot]": {
           ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -99,7 +99,7 @@ export const select = {
         },
       },
     },
-    borderBottomLeftRadius: {
+    borderEndStartRadius: {
       ':is([data-slot="button-group"] *)': {
         "[data-slot]": {
           ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]) ~ :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -121,7 +121,7 @@ export const select = {
         },
       },
     },
-    borderBottomRightRadius: {
+    borderEndEndRadius: {
       ':is([data-slot="button-group"] *)': {
         "[data-slot]": {
           ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -153,7 +153,7 @@ export const select = {
         },
       },
     },
-    borderLeftWidth: {
+    borderInlineStartWidth: {
       ':is([data-slot="button-group"] *)': {
         ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]) ~ :is([data-slot], [data-scope="select"][data-part="root"]))':
           "0",
@@ -248,6 +248,7 @@ export const select = {
   }),
   indicator: css({ width: "1rem", height: "1rem" }),
   scrollButton: css({
+    position: "absolute",
     zIndex: "10",
     display: "flex",
     width: "100%",

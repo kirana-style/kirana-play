@@ -1,10 +1,18 @@
-# Updates arrive as pull requests, grouped so a week's updates are one review, not twenty.
+# At most three pull requests a week: the actions, what is minor or a patch, and what is major.
+# What moves by hand is left out, with why. Security updates do not wait for any of this.
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/*
     schedule:
       interval: weekly
+      day: monday
+    # A release is a week old before it is proposed: what is wrong with one is found by then, and
+    # the next release does not replace the pull request the day after.
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: ci
     groups:
@@ -15,18 +23,27 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: deps
     ignore:
-      # Vite+ fixes the versions of what it bundles: the `vite` alias to its core moves with
-      # `vite-plus`, through its own upgrade (`vp migrate`), never one by one.
+      # The family's own packages move the day they are released, by hand, each family at one
+      # version, with the components installed from Kirana UI's registry.
+      - dependency-name: "@kirana-style/*"
+      - dependency-name: "kirana-style"
+      - dependency-name: "@kirana-ui/*"
+      # Vite+ fixes the versions of what it bundles: the `vite` alias to its core and the type
+      # checker move with `vite-plus`, through its own upgrade (`vp migrate`), never one by one.
       - dependency-name: "vite-plus"
       - dependency-name: "vite"
+      - dependency-name: "tsrs"
+      # The editor's language service runs on TypeScript 6's JavaScript API, which 7 does not have.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
-      # Every Kirana package at one version.
-      kirana:
-        patterns:
-          - "@kirana-style/*"
-          - "kirana-style"
       minor-and-patch:
         update-types: [minor, patch]
+      major:
+        update-types: [major]

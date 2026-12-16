@@ -23,7 +23,8 @@ writes for it, compiled in your browser by the released engine. It will answer a
 
 ## Running it
 
-[Bun](https://bun.sh) and Node.js 22.18 or later; `vp` (Vite+) comes with `bun install`.
+[Bun](https://bun.sh) and Node.js 22.23, 24.22 or 26.12 (what `cf`, Cloudflare's tool, asks for), or later;
+`vp` (Vite+) comes with `bun install`.
 
 ```bash
 bun install

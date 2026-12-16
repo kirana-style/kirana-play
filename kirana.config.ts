@@ -22,10 +22,6 @@ export default defineConfig({
       menuColor: "default-translucent",
       menuAccent: "subtle",
     },
-    // Until ui.kirana.style is served, the registry answers at its Worker's own address.
-    registries: {
-      "@kirana": "https://ui.kirana-style.workers.dev/r/{name}.json",
-    },
   },
   // The Workers runtime's own modules, which the server code imports.
   externals: ["cloudflare:"],
