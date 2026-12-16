@@ -1,20 +1,17 @@
+/** What every request the Worker answers goes through (TanStack Start reads this file by its name). */
 import { createMiddleware, createStart } from "@tanstack/react-start"
 
-/**
- * Every page is cross-origin isolated: the engine's WebAssembly memory is a
- * SharedArrayBuffer, which a page may only create when isolated. The static
- * files get the same headers from `public/_headers`.
- */
-const isolation = createMiddleware().server(async ({ next }) => {
+import { headersFor } from "@/headers.ts"
+
+const headers = createMiddleware().server(async ({ next, request }) => {
   const result = await next()
-  const headers = result.response.headers
-  if (!headers.has("Cross-Origin-Opener-Policy"))
-    headers.set("Cross-Origin-Opener-Policy", "same-origin")
-  if (!headers.has("Cross-Origin-Embedder-Policy"))
-    headers.set("Cross-Origin-Embedder-Policy", "require-corp")
-  return result
+  // A copy: the headers of a response from Cloudflare's cache cannot be changed.
+  const response = new Response(result.response.body, result.response)
+  for (const [name, value] of Object.entries(headersFor(request.url)))
+    response.headers.set(name, value)
+  return { ...result, response }
 })
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [isolation],
+  requestMiddleware: [headers],
 }))

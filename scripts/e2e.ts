@@ -12,6 +12,8 @@
 import { chromium } from "playwright"
 import type { Page } from "playwright"
 
+import { SITE } from "../src/site.ts"
+
 const args = process.argv.slice(2)
 const at = args.indexOf("--url")
 const base = at < 0 ? "http://localhost:8787/" : args[at + 1]!
@@ -80,6 +82,28 @@ try {
     response?.headers()["cross-origin-embedder-policy"] === "require-corp" &&
       (await page.evaluate(() => crossOriginIsolated))
   )
+  const named = await page.evaluate(() => [
+    document.querySelectorAll('link[rel="canonical"]').length,
+    document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+    document
+      .querySelector('meta[property="og:image"]')
+      ?.getAttribute("content"),
+  ])
+  check(
+    "the page names its one address and its card",
+    JSON.stringify(named) ===
+      JSON.stringify([1, `${SITE}/`, `${SITE}/share.jpg`]),
+    JSON.stringify(named)
+  )
+  // What the Worker answers itself is told apart by host; a file is, by `public/_headers`.
+  const answered = await page.request.get(
+    new URL("/engine/versions", base).href
+  )
+  check(
+    "no address but the site's own is for search engines",
+    (answered.headers()["x-robots-tag"] === "noindex") !==
+      (new URL(base).host === new URL(SITE).host)
+  )
   // A build's own files are named after their content and kept; the page is asked for again. A
   // development server has no such files, so there is nothing to check there.
   const fingerprinted = await page.evaluate(() =>
@@ -94,6 +118,10 @@ try {
       "a fingerprinted file is kept for a year",
       kept.includes("max-age=31536000") && kept.includes("immutable"),
       kept
+    )
+    check(
+      "the page is a file, not drawn by the Worker at each visit",
+      response?.headers().etag !== undefined
     )
     const asked = response?.headers()["cache-control"] ?? ""
     check("the page is asked for again", !asked.includes("immutable"), asked)

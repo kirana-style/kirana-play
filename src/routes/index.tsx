@@ -1,6 +1,8 @@
 import { lazy, Suspense } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 
+import { CARD, DESCRIPTION, SITE, TITLE } from "@/site.ts"
+
 // Client only: the editor, the engine worker and the preview frame are all
 // browser things, and the project comes from the link's fragment, which the
 // server never sees. The server build leaves the playground out entirely:
@@ -16,6 +18,24 @@ const Playground = import.meta.env.SSR
 
 export const Route = createFileRoute("/")({
   ssr: false,
+  // The one page: a shared project is in the link's fragment, so every link is this address.
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:site_name", content: "Kirana Play" },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:url", content: `${SITE}/` },
+      { property: "og:image", content: `${SITE}/share.jpg` },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: `${CARD.words} ${CARD.more}` },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: `${SITE}/` }],
+  }),
   component: () => (
     <Suspense>
       <Playground />

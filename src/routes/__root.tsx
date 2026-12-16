@@ -16,12 +16,8 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      // For an address nothing lives at; the playground's own page says more of itself.
       { title: "Kirana Play" },
-      {
-        name: "description",
-        content:
-          "Type a component and see the CSS Kirana compiles it to, in your browser.",
-      },
     ],
     links: [
       // The brand's petal K, as kirana.style and kirana-ui serve it.

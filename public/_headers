@@ -1,8 +1,20 @@
 # The engine's WASI build runs on threads, which need SharedArrayBuffer, which needs the page to be
-# cross-origin isolated. Every asset is served from this origin, so nothing else is blocked.
+# cross-origin isolated. Every asset is served from this origin, so nothing else is blocked. No type
+# is guessed, another site is told no more than where a reader came from, only the family's own sites
+# may frame a page, and no page asks for a camera, a microphone or a place. What the Worker answers
+# itself has the same from src/headers.ts.
 /*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: frame-ancestors 'self' https://kirana.style https://*.kirana.style https://*.kirana-style.workers.dev
+
+# The Worker's other addresses, a pull request's preview among them: the same playground, which is
+# looked for at play.kirana.style.
+https://:worker.kirana-style.workers.dev/*
+  X-Robots-Tag: noindex
 
 # The preview frame is sandboxed to an opaque origin, so to it this origin is another one: it loads
 # its script (and the chunks that script imports) with CORS, and the page's COEP asks each response

@@ -17,6 +17,8 @@ const SOURCES = [
   "!**/.cloudflare/**",
   "!.agents/**",
   "!.claude/**",
+  // What the site serves as it is, whatever its kind: the headers, the card, the icons.
+  "public/**",
   "bun.lock",
 ]
 
@@ -37,6 +39,11 @@ export default defineConfig({
           kirana(),
           tanstackStart({
             router: { quoteStyle: "double", semicolons: false },
+            // The page is written as a file at build time, so a visit never waits for the Worker,
+            // which has 10 ms of processing a request on Cloudflare's free plan. The Worker keeps
+            // the engine's files and the page for an address nothing lives at.
+            prerender: { enabled: true, crawlLinks: false, failOnError: true },
+            pages: [{ path: "/" }],
           }),
           // The preview frame's script stays out of React Refresh: its wrapper
           // imports the module itself, and once a hot update has stamped that import
