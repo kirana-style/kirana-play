@@ -7,7 +7,7 @@ name: site
 # engine comes from npm: this deploys exactly the build CI tested, without a third-party app on the
 # organization, the same way the Kirana site and kirana-ui deploy.
 #
-# Until the custom domain is added it answers at https://play.kirana-style.workers.dev. The `site`
+# It answers at https://play.kirana.style, the domain `cloudflare.config.ts` names. The `site`
 # environment (deployment branches: main) and the `preview` environment hold the Cloudflare token
 # and account id.
 
@@ -50,13 +50,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        # The build above, uploaded as it is (`--prebuilt`). cf writes its messages to stderr, and
-        # pipefail keeps a failed upload from passing through `tee`.
+        # The build above, uploaded as it is (`--prebuilt`).
         run: |
-          set -o pipefail
-          bunx cf deploy --prebuilt 2>&1 | tee deploy.log
-          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
-          echo "url=${url:-https://play.kirana.style}" >> "$GITHUB_OUTPUT"
+          bunx cf deploy --prebuilt
+          echo "url=https://play.kirana.style" >> "$GITHUB_OUTPUT"
 
   # A pull request from a fork gets no secrets, so it gets no preview.
   preview:

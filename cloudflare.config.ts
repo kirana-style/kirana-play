@@ -2,8 +2,7 @@ import { defineConfig } from "cf/config"
 
 // The playground, which the `play` Worker serves. Built by `vp build` (the Cloudflare plugin writes
 // the Worker and its static assets to `.cloudflare/output`) and deployed with
-// `cf deploy --prebuilt` by .github/workflows/site.yml. Until the custom domain is added it is
-// served at https://play.kirana-style.workers.dev.
+// `cf deploy --prebuilt` by .github/workflows/site.yml. It answers at https://play.kirana.style.
 export default defineConfig({
   worker: {
     name: "play",
@@ -13,9 +12,10 @@ export default defineConfig({
     observability: {
       enabled: true,
     },
-    // The custom domain, once the playground should answer at play.kirana.style (the kirana.style
-    // zone is on this Cloudflare account already). With a domain, the workers.dev address goes off
-    // unless `workersDev: true` keeps it.
-    // domains: ["play.kirana.style"],
+    // The deploy makes the domain's DNS record and its certificate.
+    domains: ["play.kirana.style"],
+    // The workers.dev address stays: the pull requests' previews are versions under it. Search
+    // engines are kept off it (`public/_headers`, `src/headers.ts`).
+    workersDev: true,
   },
 })
