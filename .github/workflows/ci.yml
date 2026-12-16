@@ -63,8 +63,7 @@ jobs:
       - name: Build
         run: vp run build
 
-      - name: Install Chromium
-        run: bunx playwright install --with-deps chromium
+      - uses: ./.github/actions/chromium
 
       # `vp preview` runs the built Worker in workerd, with its static assets and their _headers.
       - name: Serve the Worker

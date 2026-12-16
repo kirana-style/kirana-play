@@ -53,17 +53,7 @@ export const menuSurface = css({
     [axes.menuColor.translucent]: alpha.foreground10,
   },
   [menuCtx.separator]: { [axes.menuColor.translucent]: alpha.foreground5 },
-  "::before": {
-    content: { [axes.menuColor.translucent]: "''" },
-    pointerEvents: { [axes.menuColor.translucent]: "none" },
-    position: { [axes.menuColor.translucent]: "absolute" },
-    inset: { [axes.menuColor.translucent]: 0 },
-    zIndex: { [axes.menuColor.translucent]: -1 },
-    borderRadius: { [axes.menuColor.translucent]: "inherit" },
-    backdropFilter: {
-      [axes.menuColor.translucent]: "blur(40px) saturate(150%)",
-    },
-  },
+  backdropFilter: { [axes.menuColor.translucent]: "blur(40px) saturate(150%)" },
 })
 
 export const menuList = css({
