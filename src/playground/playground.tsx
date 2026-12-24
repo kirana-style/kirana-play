@@ -178,11 +178,16 @@ export function Playground() {
   const document_ = useMemo(() => frameDocument(), [])
 
   const files = useMemo(() => filesOf(project), [project])
-  // TypeScript for the editor, in its own worker, started by the first
-  // completion or hover; it reads every file so imports between them resolve.
+  // TypeScript for the editor, in its own worker; it reads every file so
+  // imports between them resolve. Its errors wait for the engine's first
+  // answer, so the two do not download at once (`src/language/client.ts`).
   const typescript = useMemo(() => startTypeScript(), [])
   useEffect(() => typescript.sync(files), [files, typescript])
   const { status, output, hover, complete } = useCompiler(version, files, frame)
+  const settled = status.kind === "done" || status.kind === "failed"
+  useEffect(() => {
+    if (settled) typescript.release()
+  }, [settled, typescript])
 
   useEffect(() => {
     fetch("/engine/versions")

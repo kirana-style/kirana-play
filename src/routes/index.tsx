@@ -16,6 +16,10 @@ const Playground = import.meta.env.SSR
       }))
     )
 
+// The engine starts with the page, ahead of the playground's code that will use
+// it (`src/engine/warm.ts`). In the browser only, as the playground is.
+if (!import.meta.env.SSR) void import("@/engine/warm.ts")
+
 export const Route = createFileRoute("/")({
   ssr: false,
   // The one page: a shared project is in the link's fragment, so every link is this address.

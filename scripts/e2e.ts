@@ -412,6 +412,47 @@ try {
   await page.keyboard.press("Escape")
 
   check("no page errors", errors.length === 0, errors.join("; "))
+
+  // The order the page asks for its parts in, with two of them held back. The
+  // engine starts with the page: while the playground's own code is held for a
+  // second, the engine is already asked for. And TypeScript, half the engine's
+  // size again, waits for the engine's first answer: while the engine is held
+  // for two seconds, nothing of TypeScript's is asked for.
+  const slow = await browser.newContext()
+  const third = await slow.newPage()
+  const paths: string[] = []
+  third.on("request", (request) => paths.push(new URL(request.url()).pathname))
+  const hold = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  let beforeCode: string[] | undefined
+  let beforeEngine: string[] | undefined
+  await third.route("**/assets/playground-*.js", async (route) => {
+    await hold(1_000)
+    beforeCode ??= [...paths]
+    await route.continue()
+  })
+  await third.route("**/*.wasm", async (route) => {
+    await hold(2_000)
+    beforeEngine ??= [...paths]
+    await route.continue()
+  })
+  await third.goto(base)
+  await settled(third)
+  check(
+    "the engine is asked for while the playground's code is on its way",
+    beforeCode?.some((path) => path.startsWith("/engine/")) ?? false,
+    beforeCode ? "no engine file yet" : "the playground's code was never held"
+  )
+  const declarations = (beforeEngine ?? []).filter((path) =>
+    /\/lib\.[\w.]+\.d-[\w-]+\.js$/.test(path)
+  )
+  check(
+    "TypeScript waits for the engine's first answer",
+    beforeEngine !== undefined && declarations.length === 0,
+    beforeEngine
+      ? declarations.slice(0, 3).join(", ")
+      : "the engine was never held"
+  )
+  await slow.close()
 } finally {
   await browser.close()
 }
