@@ -10,6 +10,8 @@ import { transform } from "sucrase"
 
 import { PREVIEW_PACKAGES } from "@/preview/protocol.ts"
 
+import { kiranaItems } from "./completions.ts"
+import type { LspCompletion } from "./completions.ts"
 import { isModule } from "./protocol.ts"
 import type {
   Diagnostic,
@@ -137,18 +139,6 @@ type LspAction = {
   edit?: { changes?: Record<string, { range: LspRange; newText: string }[]> }
   title: string
 }
-type LspCompletion = {
-  label: string
-  detail?: string
-  kind?: number
-  sortText?: string
-  insertTextFormat?: number
-  textEdit?: { range: LspRange; newText: string }
-}
-
-/** LSP's item kinds for a value and a colour: TypeScript offers those already. */
-const VALUE_KINDS = new Set([12, 16])
-
 const css = ({ red, green, blue, alpha }: LspColour["color"]) =>
   `rgb(${Math.round(red * 255)} ${Math.round(green * 255)} ${Math.round(blue * 255)} / ${alpha})`
 
@@ -201,8 +191,8 @@ function summariesOf(
       // A diagnostic the server can repair (`width: 5` → `"5px"`, a
       // misspelt name) carries its quick fixes to the editor, one per name
       // its help offers. The diagnostic goes back with the data the server
-      // publishes it with: from 0.4.7 a misspelt name's fix is read from its
-      // help.
+      // publishes it with: 0.4.7 reads a misspelt name's fix from that help
+      // alone.
       const fixes = diagnostics.flatMap((diagnostic): Fix[] => {
         const range = lspRange(diagnostic)
         if (diagnostic.file !== file || !range) return []
@@ -265,8 +255,10 @@ function summariesOf(
 
 /**
  * Kirana's completions where TypeScript has none: condition keys (`":hover"`,
- * `"@media (…)"`), `select.`'s targets and utility strings. The text as typed
- * is written first, since the last compile may be a keystroke behind.
+ * `"@media (…)"`), `select.`'s targets, utility strings, and at a property's
+ * value the tokens it can take, each with its value (0.4.10 and later). The
+ * text as typed is written first, since the last compile may be a keystroke
+ * behind.
  */
 function completionsAt(
   file: string,
@@ -284,23 +276,7 @@ function completionsAt(
     textDocument: { uri: language.uri(file) },
     position: { line, character },
   }) as LspCompletion[] | { items: LspCompletion[] } | null
-  const items = Array.isArray(result) ? result : (result?.items ?? [])
-  return items.flatMap((item): KiranaCompletion[] =>
-    item.textEdit && !VALUE_KINDS.has(item.kind ?? 0)
-      ? [
-          {
-            label: item.label,
-            detail: item.detail,
-            kind: item.kind,
-            sortText: item.sortText,
-            from: item.textEdit.range.start,
-            to: item.textEdit.range.end,
-            insert: item.textEdit.newText,
-            snippet: item.insertTextFormat === 2,
-          },
-        ]
-      : []
-  )
+  return kiranaItems(Array.isArray(result) ? result : (result?.items ?? []))
 }
 
 /**

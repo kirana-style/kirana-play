@@ -48,13 +48,19 @@ export type Summary = {
   fixes: Fix[]
 }
 
-/** A completion from Kirana's language server: condition keys, `select.`, utility strings. */
+/**
+ * A completion from Kirana's language server: condition keys, `select.`,
+ * utility strings, and the tokens a property's value can take (0.4.10 and later).
+ */
 export type KiranaCompletion = {
   label: string
+  /** What the item stands for: a token's value, a condition's meaning. */
   detail?: string
   /** LSP's `CompletionItemKind`. */
   kind?: number
   sortText?: string
+  /** A colour token's value in hex, for its swatch. */
+  colour?: string
   from: Place
   to: Place
   insert: string

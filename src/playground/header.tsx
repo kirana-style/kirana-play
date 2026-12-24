@@ -1,16 +1,14 @@
 import { css } from "@kirana-style/core"
 import type { Sx } from "@kirana-style/core"
 import type { IconSvgElement } from "@hugeicons/react"
-import {
-  ComputerIcon,
-  LayoutTwoColumnIcon,
-  LayoutTwoRowIcon,
-  Link01Icon,
-  Moon02Icon,
-  SourceCodeIcon,
-  Sun03Icon,
-  ViewIcon,
-} from "@hugeicons/core-free-icons"
+import ComputerIcon from "@hugeicons/core-free-icons/ComputerIcon"
+import LayoutTwoColumnIcon from "@hugeicons/core-free-icons/LayoutTwoColumnIcon"
+import LayoutTwoRowIcon from "@hugeicons/core-free-icons/LayoutTwoRowIcon"
+import Link01Icon from "@hugeicons/core-free-icons/Link01Icon"
+import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon"
+import SourceCodeIcon from "@hugeicons/core-free-icons/SourceCodeIcon"
+import Sun03Icon from "@hugeicons/core-free-icons/Sun03Icon"
+import ViewIcon from "@hugeicons/core-free-icons/ViewIcon"
 
 import type { Scheme } from "@/preview/protocol.ts"
 import { Button } from "@/components/ui/button"

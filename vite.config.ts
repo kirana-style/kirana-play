@@ -216,6 +216,20 @@ export default defineConfig({
       "import/newline-after-import": "error",
       "import/no-commonjs": "error",
       "import/no-duplicates": "error",
+      // The package's root is one module holding every icon, so a name imported from it puts the
+      // whole set in the build's source map. `ui add` writes the same form.
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@hugeicons/core-free-icons",
+              message:
+                'Import each icon from its own module: import Search01Icon from "@hugeicons/core-free-icons/Search01Icon".',
+            },
+          ],
+        },
+      ],
       "unicorn/prefer-node-protocol": "error",
       // Files are kebab-case. TanStack Router's route names (`__root`,
       // `engine.$`) are its own syntax.

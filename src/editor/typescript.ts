@@ -17,7 +17,7 @@ import { hoverTooltip } from "@codemirror/view"
 import type { TypeScript } from "@/language/client.ts"
 import type { Part } from "@/language/protocol.ts"
 
-import { markdown } from "./kirana.ts"
+import { completionSwatch, markdown } from "./kirana.ts"
 
 /** TypeScript's element kinds, as CodeMirror's completion icons name them. */
 function typeOf(kind: string): string | undefined {
@@ -176,6 +176,7 @@ export function typescriptSupport(
   return [
     autocompletion({
       override: [complete, ...also],
+      addToOptions: [completionSwatch],
       optionClass: (option) =>
         deprecated.has(option) ? "cm-completion-deprecated" : "",
     }),
