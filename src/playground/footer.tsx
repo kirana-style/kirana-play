@@ -1,5 +1,5 @@
 import { css } from "@kirana-style/core"
-import { ArrowDown01Icon } from "@hugeicons/core-free-icons"
+import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon"
 
 import { Button } from "@/components/ui/button"
 import {

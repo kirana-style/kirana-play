@@ -267,6 +267,7 @@ export const select = {
   }),
   scrollUp: css({ top: 0 }),
   scrollDown: css({ bottom: 0 }),
+  scrollButtonPlace: css({ display: "contents" }),
   inputWrapper: css({
     paddingInline: "0.25rem",
     paddingTop: "0.25rem",

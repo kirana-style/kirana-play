@@ -10,6 +10,7 @@
  */
 import { snippet } from "@codemirror/autocomplete"
 import type {
+  Completion,
   CompletionContext,
   CompletionResult,
   CompletionSource,
@@ -182,10 +183,38 @@ const snippetOf = (text: string) =>
 const KINDS: Record<number, string> = {
   2: "method",
   10: "property",
+  12: "constant",
   14: "keyword",
 }
 
-/** Kirana's completions, inside a string or after `select.`. */
+/** The colour of each token offered, for the swatch its row is drawn with. */
+const colours = new WeakMap<Completion, string>()
+
+/**
+ * A colour token's swatch, in the place of its row's icon (`addToOptions`), as
+ * an editor draws a colour in its list. The row's own icon is hidden by the
+ * theme (`.cm-completionIcon-colour`).
+ */
+export const completionSwatch = {
+  render(completion: Completion): Node | null {
+    const colour = colours.get(completion)
+    if (!colour) return null
+    const dom = document.createElement("span")
+    dom.className = "cm-completionIcon cm-kirana-colour"
+    dom.setAttribute("aria-hidden", "true")
+    const swatch = document.createElement("span")
+    swatch.className = "cm-kirana-swatch"
+    swatch.style.backgroundColor = colour
+    dom.append(swatch)
+    return dom
+  },
+  position: 20,
+}
+
+/**
+ * Kirana's completions: inside a string, after `select.`, and at a property's
+ * value with no quote yet, where the server offers the tokens it can take.
+ */
 export function kiranaCompletions(options: {
   file: () => string
   complete: () => KiranaComplete | undefined
@@ -198,8 +227,10 @@ export function kiranaCompletions(options: {
     const line = context.state.doc.lineAt(context.pos)
     const before = line.text.slice(0, context.pos - line.from)
     const inString = (quote: string) => before.split(quote).length % 2 === 0
-    if (!inString('"') && !inString("'") && !/select\.\w*$/.test(before))
-      return null
+    const quoted = inString('"') || inString("'")
+    // Asked wherever a value could start: the server answers only in a style.
+    const atValue = !quoted && /:\s*[\w$]*$/.test(before)
+    if (!quoted && !atValue && !/select\.\w*$/.test(before)) return null
     const items = await complete(
       options.file(),
       context.state.doc.toString(),
@@ -211,14 +242,19 @@ export function kiranaCompletions(options: {
     return {
       from: offsetOf(doc, items[0]!.from),
       to: offsetOf(doc, items[0]!.to),
-      options: items.map((item) => ({
-        label: item.label,
-        detail: item.detail,
-        type: KINDS[item.kind ?? 0],
-        apply: item.snippet ? snippet(snippetOf(item.insert)) : item.insert,
-        // Kirana's sortText ranks the common pseudo-classes first.
-        sortText: item.sortText,
-      })),
+      options: items.map((item) => {
+        const option: Completion = {
+          label: item.label,
+          detail: item.detail,
+          type: item.colour ? "colour" : KINDS[item.kind ?? 0],
+          apply: item.snippet ? snippet(snippetOf(item.insert)) : item.insert,
+          // Kirana's sortText ranks the common pseudo-classes first, and a
+          // property's tokens before its keywords.
+          sortText: item.sortText,
+        }
+        if (item.colour) colours.set(option, item.colour)
+        return option
+      }),
       validFor: /^[^"'`]*$/,
     }
   }

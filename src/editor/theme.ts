@@ -144,6 +144,10 @@ export const editorTheme = EditorView.theme({
     opacity: 0.6,
   },
   ".cm-completionIcon": { opacity: 0.6, width: "1.25em" },
+  // A colour token's row: its swatch stands where the icon would.
+  ".cm-completionIcon-colour": { display: "none" },
+  ".cm-completionIcon.cm-kirana-colour": { opacity: 1 },
+  ".cm-kirana-colour > .cm-kirana-swatch": { marginInlineEnd: 0 },
   ".cm-completionMatchedText": { textDecoration: "none", fontWeight: 700 },
   ".cm-tooltip.cm-completionInfo": { padding: 0, maxWidth: "32rem" },
   ".cm-ts-info": { padding: "0.5rem 0.75rem", maxWidth: "36rem" },

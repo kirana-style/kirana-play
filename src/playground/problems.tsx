@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { css } from "@kirana-style/core"
-import { ArrowUp01Icon } from "@hugeicons/core-free-icons"
+import ArrowUp01Icon from "@hugeicons/core-free-icons/ArrowUp01Icon"
 
 import type { Diagnostic } from "@/engine/protocol.ts"
 

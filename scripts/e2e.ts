@@ -3,7 +3,8 @@
  * serves the page, the engine of the version it opens with compiles the
  * starter, the CSS pane shows its layers, the sandboxed frame renders it, a
  * typo shows as a problem, a shared link opens the same project, and the
- * editor shows Kirana's summary after `sx` and TypeScript's completions.
+ * editor shows Kirana's summary after `sx`, TypeScript's completions and the
+ * tokens a property can take.
  *
  *   vp run build && vp preview --port 8787 &
  *   bun scripts/e2e.ts                     # http://localhost:8787/
@@ -119,12 +120,14 @@ try {
       kept.includes("max-age=31536000") && kept.includes("immutable"),
       kept
     )
-    check(
-      "the page is a file, not drawn by the Worker at each visit",
-      response?.headers().etag !== undefined
-    )
+    // Cloudflare's header for a file `public/_headers` gives no other. What the Worker draws itself
+    // has none. An ETag would not tell them apart: the site's own domain serves the page without one.
     const asked = response?.headers()["cache-control"] ?? ""
-    check("the page is asked for again", !asked.includes("immutable"), asked)
+    check(
+      "the page is a file, asked for again at each visit",
+      asked.includes("max-age=0") && asked.includes("must-revalidate"),
+      asked || "no cache-control"
+    )
   }
   const status = await settled(page)
   check("the engine compiles the starter", status.state === "done", status.text)
@@ -385,6 +388,26 @@ try {
     "a value offers the property's values",
     values[0]?.includes('"grid"') ?? false,
     values.slice(0, 5).join(", ")
+  )
+  await page.keyboard.press("Escape")
+
+  // Kirana's own rows in that list: the tokens the property can take, each
+  // with its value and, for a colour, its swatch (0.4.10 and later).
+  await page.keyboard.press("Backspace")
+  await page.keyboard.type('"grid" })\nconst tint = css({ color: ')
+  await page.keyboard.press("Control+Space")
+  const token = completions.filter({ hasText: "tone.ink" })
+  await token
+    .first()
+    .waitFor({ timeout: 30_000 })
+    .catch(() => undefined)
+  const row = (await token.allInnerTexts())[0] ?? ""
+  check(
+    "a colour offers the tokens it can take, with their values",
+    row.includes("oklch(") &&
+      (await token.locator(".cm-kirana-swatch").count()) > 0 &&
+      ((await completions.allInnerTexts())[0]?.includes("tone.") ?? false),
+    row || (await completions.allInnerTexts()).slice(0, 5).join(", ")
   )
   await page.keyboard.press("Escape")
 

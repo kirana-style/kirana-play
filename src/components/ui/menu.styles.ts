@@ -8,11 +8,6 @@ export const menuRow = relation("menu-row")
 
 export const INSET = {
   base: "1.75rem",
-  [axes.style.vega]: "2rem",
-  [axes.style.maia]: "2.375rem",
-  [axes.style.mira]: "1.875rem",
-  [axes.style.luma]: "2.375rem",
-  [axes.style.sera]: "2.375rem",
 }
 
 export const menuPositioner = css({
@@ -24,7 +19,7 @@ export const menuPositioner = css({
 export const menuSurface = css({
   zIndex: "50",
   maxHeight:
-    "var(--available-height, var(--reka-popper-available-height, var(--bits-floating-available-height, var(--uisdk-available-height))))",
+    "var(--available-height, var(--reka-popper-available-height, var(--bits-floating-available-height, var(--uisdk-available-height, 100dvh))))",
   overflowX: "hidden",
   overflowY: "auto",
   outlineStyle: "none",

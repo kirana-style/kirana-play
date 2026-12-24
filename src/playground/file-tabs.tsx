@@ -1,11 +1,9 @@
 import { useState } from "react"
 import { css } from "@kirana-style/core"
-import {
-  Add01Icon,
-  Cancel01Icon,
-  FileCodeIcon,
-  Settings02Icon,
-} from "@hugeicons/core-free-icons"
+import Add01Icon from "@hugeicons/core-free-icons/Add01Icon"
+import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
+import FileCodeIcon from "@hugeicons/core-free-icons/FileCodeIcon"
+import Settings02Icon from "@hugeicons/core-free-icons/Settings02Icon"
 
 import { CONFIG_FILE } from "@/engine/protocol.ts"
 

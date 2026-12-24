@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { kiranaItems } from "../src/engine/completions.ts"
 import { compareVersions } from "../src/engine/versions.ts"
 import { createRegistry, resolvePath } from "../src/preview/modules.ts"
 import { freshName, invalidName, ordered } from "../src/playground/project.ts"
@@ -120,5 +121,80 @@ describe("compareVersions", () => {
         compareVersions
       )
     ).toEqual(["0.3.4", "0.3.5", "0.3.10", "0.4.0-next.1", "0.4.0"])
+  })
+})
+
+describe("kiranaItems", () => {
+  const range = {
+    start: { line: 3, character: 8 },
+    end: { line: 3, character: 10 },
+  }
+  const edit = (newText: string) => ({ textEdit: { range, newText } })
+
+  it("keeps a token with its value, and its colour for the swatch", () => {
+    const [token, length] = kiranaItems([
+      {
+        label: "tone.ink",
+        kind: 16,
+        detail: "#16181d / #f4f5f7",
+        labelDetails: { description: "#16181d / #f4f5f7" },
+        documentation: "#16181d",
+        sortText: "000000",
+        insertTextFormat: 1,
+        ...edit("tone.ink"),
+      },
+      {
+        label: "space[4]",
+        kind: 12,
+        detail: "1rem",
+        labelDetails: { description: "1rem" },
+        ...edit("space[4]"),
+      },
+    ])
+    expect(token).toEqual({
+      label: "tone.ink",
+      detail: "#16181d / #f4f5f7",
+      kind: 16,
+      sortText: "000000",
+      colour: "#16181d",
+      from: range.start,
+      to: range.end,
+      insert: "tone.ink",
+      snippet: false,
+    })
+    expect(length?.label).toBe("space[4]")
+    expect(length?.colour).toBeUndefined()
+  })
+
+  it("leaves a property's keywords to TypeScript", () => {
+    expect(
+      kiranaItems([
+        { label: "grid", kind: 12, detail: "display", ...edit("grid") },
+        { label: "red", kind: 16, detail: "color", ...edit("red") },
+      ])
+    ).toEqual([])
+  })
+
+  it("keeps a condition key, and drops what names no edit", () => {
+    const items = kiranaItems([
+      {
+        label: ":hover",
+        kind: 14,
+        insertTextFormat: 2,
+        ...edit(":hover$1"),
+      },
+      { label: "orphan", kind: 14 },
+      // Not a colour an element's style can be set to as it stands.
+      {
+        label: "tone.wash",
+        kind: 16,
+        labelDetails: {},
+        documentation: "color-mix(in oklab, red, blue)",
+        ...edit("tone.wash"),
+      },
+    ])
+    expect(items.map((item) => item.label)).toEqual([":hover", "tone.wash"])
+    expect(items[0]?.snippet).toBe(true)
+    expect(items[1]?.colour).toBeUndefined()
   })
 })
