@@ -6,8 +6,8 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react"
 
-import { startEngine } from "@/engine/client.ts"
 import type { Engine } from "@/engine/client.ts"
+import { engineFor } from "@/engine/warm.ts"
 import { CONFIG_FILE, isModule } from "@/engine/protocol.ts"
 import type {
   CompileOutput,
@@ -74,7 +74,8 @@ export function useCompiler(
   }>({ value: {} })
 
   useEffect(() => {
-    const started = startEngine(version)
+    // The engine the page started with, when the project opens on its version.
+    const started = engineFor(version)
     engine.current = started
     started.ready.catch((error: Error) =>
       setReached({

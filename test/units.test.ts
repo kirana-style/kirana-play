@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vite-plus/test"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { kiranaItems } from "../src/engine/completions.ts"
 import { compareVersions } from "../src/engine/versions.ts"
+import { startTypeScript } from "../src/language/client.ts"
 import { createRegistry, resolvePath } from "../src/preview/modules.ts"
 import { freshName, invalidName, ordered } from "../src/playground/project.ts"
 import { decodeShared, encodeShared } from "../src/playground/share.ts"
@@ -196,5 +197,47 @@ describe("kiranaItems", () => {
     expect(items.map((item) => item.label)).toEqual([":hover", "tone.wash"])
     expect(items[0]?.snippet).toBe(true)
     expect(items[1]?.colour).toBeUndefined()
+  })
+})
+
+describe("startTypeScript", () => {
+  /** The workers started, each with the kinds of message it was sent. */
+  const workers: string[][] = []
+  class FakeWorker {
+    sent: string[] = []
+    constructor() {
+      workers.push(this.sent)
+    }
+    addEventListener() {}
+    postMessage(message: { type: string }) {
+      this.sent.push(message.type)
+    }
+  }
+  afterEach(() => {
+    workers.length = 0
+    vi.unstubAllGlobals()
+  })
+
+  it("holds a file's errors, and its own worker, until it is released", async () => {
+    vi.stubGlobal("Worker", FakeWorker)
+    const typescript = startTypeScript()
+    typescript.sync({ "app.tsx": "" })
+    void typescript.problems("app.tsx", "")
+    await Promise.resolve()
+    expect(workers).toEqual([])
+    typescript.release()
+    await Promise.resolve()
+    expect(workers).toEqual([["sync", "problems"]])
+  })
+
+  it("starts at once for a completion or a hover, and the errors follow", async () => {
+    vi.stubGlobal("Worker", FakeWorker)
+    const typescript = startTypeScript()
+    void typescript.problems("app.tsx", "")
+    void typescript.hover("app.tsx", "", 0)
+    expect(workers).toEqual([["sync", "hover"]])
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(workers).toEqual([["sync", "hover", "problems"]])
   })
 })

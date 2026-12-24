@@ -1,6 +1,10 @@
 /**
- * The page's side of the TypeScript worker: started on the first request, so
- * a page that never edits never loads TypeScript, and a promise per request.
+ * The page's side of the TypeScript worker, and a promise per request. The
+ * worker starts on the first request it may answer: a completion or a hover at
+ * once, the errors of a file only once the page lets them through (`release`),
+ * which it does when the engine has compiled. TypeScript and its declarations
+ * are half the engine's size again, and asked for at the same time they share
+ * the connection with it and hold the first compile back.
  */
 import type { Files } from "@/engine/protocol.ts"
 
@@ -36,8 +40,10 @@ export type TypeScript = {
     entry: { name: string; source?: string; data?: unknown }
   ) => Promise<Details | null>
   hover: (file: string, code: string, offset: number) => Promise<Hover | null>
-  /** TypeScript's errors in a file, as the editor has it. */
+  /** TypeScript's errors in a file, as the editor has it; answered after `release`. */
   problems: (file: string, code: string) => Promise<Problem[]>
+  /** Lets the errors be asked for. A completion or a hover does it too. */
+  release: () => void
 }
 
 export function startTypeScript(): TypeScript {
@@ -48,6 +54,10 @@ export function startTypeScript(): TypeScript {
     { resolve: (value: unknown) => void; reject: (error: Error) => void }
   >()
   let next = 0
+  let release = () => {}
+  const released = new Promise<void>((resolve) => {
+    release = resolve
+  })
 
   const started = () => {
     if (worker) return worker
@@ -78,6 +88,8 @@ export function startTypeScript(): TypeScript {
 
   const send = <T>(request: Request): Promise<T> =>
     new Promise<T>((resolve, reject) => {
+      // The worker starts here, so nothing is left to hold the errors for.
+      release()
       const id = next++
       pending.set(id, { resolve: resolve as (value: unknown) => void, reject })
       started().postMessage({ ...request, id })
@@ -99,7 +111,9 @@ export function startTypeScript(): TypeScript {
       }),
     details: (file, code, offset, entry) =>
       send<Details | null>({ type: "details", file, code, offset, ...entry }),
-    problems: (file, code) => send<Problem[]>({ type: "problems", file, code }),
+    problems: (file, code) =>
+      released.then(() => send<Problem[]>({ type: "problems", file, code })),
+    release: () => release(),
     hover: (file, code, offset) =>
       send<Hover | null>({ type: "hover", file, code, offset }),
   }
